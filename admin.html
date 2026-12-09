@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — daria.narrative</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <main class="container">
+
+    <!-- ВХІД -->
+    <section id="login-view" class="card">
+      <div class="brand">
+        <h1>daria.narrative</h1>
+        <p>Панель керування</p>
+      </div>
+
+      <h2>Вхід в адмін-панель</h2>
+
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input
+          type="email"
+          id="email"
+          placeholder="Введіть email"
+          autocomplete="username"
+          required
+        >
+
+        <label for="password">Пароль</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="Введіть пароль"
+          autocomplete="current-password"
+          required
+        >
+
+        <button type="submit" id="login-btn">Увійти</button>
+      </form>
+
+      <p id="login-status" class="status"></p>
+    </section>
+
+    <!-- АДМІН-ПАНЕЛЬ -->
+    <section id="admin-view" class="hidden">
+      <header class="header">
+        <div>
+          <h1 class="brand-title">daria.narrative</h1>
+          <p class="subtitle">Адміністративна панель</p>
+        </div>
+        <button type="button" id="logout-btn" class="btn-outline">Вийти</button>
+      </header>
+
+      <!-- СТВОРЕННЯ ФОТОСЕСІЇ -->
+      <section class="card">
+        <h2>Нова фотосесія</h2>
+
+        <form id="photoshoot-form">
+          <label for="title">Назва фотосесії</label>
+          <input
+            type="text"
+            id="title"
+            placeholder="Наприклад: Софі та Тарас"
+            required
+          >
+
+          <label for="category">Категорія</label>
+          <select id="category" required>
+            <option value="lovestory">Love Story</option>
+            <option value="individual">Індивідуальна зйомка</option>
+          </select>
+
+          <!-- ОБКЛАДИНКА -->
+          <div class="upload-section">
+            <h3>01. Обкладинка</h3>
+            <p class="hint">
+              Головна фотографія серії — саме так вона виглядатиме в списку на сторінці категорії
+              (як «Анна та Даніель» чи «Настя»).
+            </p>
+
+            <label for="cover-file" class="file-label">Вибрати обкладинку</label>
+            <input type="file" id="cover-file" accept="image/*" required>
+
+            <div id="cover-preview" class="cover-preview hidden"></div>
+          </div>
+
+          <!-- ГАЛЕРЕЯ -->
+          <div class="upload-section">
+            <h3>02. Фотографії галереї</h3>
+            <p class="hint">
+              Інші фото цієї серії. Можна вибрати кілька одразу. Їх можна прибрати кнопкою × перед публікацією.
+            </p>
+
+            <label for="gallery-files" class="file-label">Вибрати фотографії</label>
+            <input type="file" id="gallery-files" accept="image/*" multiple>
+
+            <div id="gallery-preview" class="preview-grid"></div>
+            <p id="gallery-count" class="hint">Фотографій: 0</p>
+          </div>
+
+          <!-- ПОПЕРЕДНІЙ ПЕРЕГЛЯД ЯК НА САЙТІ -->
+          <div class="upload-section">
+            <h3>03. Як виглядатиме на сайті</h3>
+            <p class="hint">
+              Ліворуч — картка в списку серій (обкладинка + назва).
+              Праворуч — як відкриється галерея після кліку.
+            </p>
+
+            <div class="site-preview">
+              <!-- Картка як на lovestory.html / individual.html -->
+              <div class="site-card-preview">
+                <p class="preview-label">У списку серій</p>
+                <article class="series-card">
+                  <div id="publication-cover" class="series-cover">
+                    <div class="empty-preview">Тут буде обкладинка</div>
+                  </div>
+                  <div class="series-meta">
+                    <h3 id="publication-title">Назва фотосесії</h3>
+                    <p class="series-hint">Клік, щоб побачити більше</p>
+                  </div>
+                </article>
+                <p id="publication-category" class="category-tag">Love Story</p>
+              </div>
+
+              <!-- Галерея всередині серії -->
+              <div class="site-gallery-preview">
+                <p class="preview-label">Всередині серії</p>
+                <div id="publication-gallery" class="publication-gallery">
+                  <div class="empty-preview">Фото галереї з’являться тут</div>
+                </div>
+                <p id="publication-count" class="hint">0 фотографій у галереї</p>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="upload-btn">Опублікувати фотосесію</button>
+          <p id="upload-status" class="status"></p>
+        </form>
+      </section>
+
+      <!-- ОПУБЛІКОВАНІ СЕРІЇ -->
+      <section class="card">
+        <div class="section-heading">
+          <h2>Опубліковані серії</h2>
+          <button type="button" id="refresh-btn" class="btn-outline">Оновити</button>
+        </div>
+        <div id="list">Завантаження...</div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
