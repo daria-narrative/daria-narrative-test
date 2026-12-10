@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Галерея — daria.narrative</title>
+  <link rel="stylesheet" href="admin.css?v=2">
+  <link rel="stylesheet" href="admin-gallery.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
+  <script src="admin-supabase.js" defer></script>
+  <script src="admin-auth.js" defer></script>
+  <script src="admin-nav.js" defer></script>
+  <script src="admin-gallery.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div>
+        <h1 class="brand-title">daria.narrative</h1>
+        <p class="subtitle">Галерея — всі фотосесії</p>
+      </div>
+    </header>
+    <nav id="admin-nav"></nav>
+    <section class="card">
+      <div class="section-heading">
+        <h2>Всі серії</h2>
+        <button type="button" id="refresh-btn" class="btn-outline">Оновити</button>
+      </div>
+      <div id="list">Завантаження...</div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* Завантаження — свій CSS */
+
+/* Навігація */
+#admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 16px 0 24px;
+}
+
+#admin-nav a {
+  color: #3a3a3a;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #f1efe8;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+}
+
+#admin-nav a:hover {
+  background: #e6e2d5;
+}
+
+#admin-nav button {
+  margin-left: auto;
+  background: #8f9a5a;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Форма завантаження — трохи ширша */
+#photoshoot-form .upload-section {
+  margin-top: 32px;
+}
