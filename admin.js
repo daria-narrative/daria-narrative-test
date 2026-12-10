@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://cjwrxfdlqamaurcfxwks.supabase.co";
-const SUPABASE_KEY = "sb_publishable_xaFvvEaT1Moez0dUZfxspg_KW9fp8dn";
+const SUPABASE_KEY = "sb_publishable_bAXJ1bW5OVohARZqSjAr3A_zqGOmhaG";
 
 const BUCKET = "photos";
 const TABLE = "photoshoots";
