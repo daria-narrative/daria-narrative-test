@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Фотосесія — daria.narrative</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="series.css?v=1">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
+  <script src="public-supabase.js" defer></script>
+  <script src="series.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="logo">daria.narrative</a>
+    <nav class="site-nav">
+      <a href="index.html">Головна</a>
+      <a href="portfolio.html">Портфоліо</a>
+      <a href="lovestory.html">Love Story</a>
+      <a href="individual.html">Індивідуальна зйомка</a>
+      <a href="contacts.html">Контакти</a>
+    </nav>
+  </header>
+
+  <main class="series-page">
+    <p><a id="back-link" href="lovestory.html">← Назад</a></p>
+
+    <div id="series-loading">Завантаження...</div>
+
+    <div id="series-content" class="hidden">
+      <h1 id="series-title"></h1>
+      <p id="series-category" class="series-category"></p>
+      <div id="series-gallery" class="series-gallery"></div>
+    </div>
+
+    <p id="series-error" class="hidden">Фотосесію не знайдено.</p>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden">
+    <button id="lightbox-close" class="lightbox-btn lightbox-close" aria-label="Закрити">×</button>
+    <button id="lightbox-prev" class="lightbox-btn lightbox-prev" aria-label="Попереднє">‹</button>
+    <img id="lightbox-img" src="" alt="">
+    <button id="lightbox-next" class="lightbox-btn lightbox-next" aria-label="Наступне">›</button>
+  </div>
+</body>
+</html>
