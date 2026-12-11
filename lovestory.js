@@ -16,6 +16,7 @@ async function loadSeries() {
   }
 
   listEl.innerHTML = "";
+  emptyEl.classList.add("hidden");
   if (!data || data.length === 0) {
     emptyEl.classList.remove("hidden");
     return;
