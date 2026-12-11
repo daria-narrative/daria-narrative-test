@@ -43,10 +43,13 @@ document.addEventListener("keydown", (e) => {
 });
 
 async function loadSeries() {
+  // На старті ховаємо помилку одразу, щоб вона не мигала
+  errorEl.style.display = "none";
+
   const id = new URLSearchParams(window.location.search).get("id");
   if (!id) {
-    loadingEl.classList.add("hidden");
-    errorEl.classList.remove("hidden");
+    loadingEl.style.display = "none";
+    errorEl.style.display = "block";
     return;
   }
 
@@ -58,8 +61,8 @@ async function loadSeries() {
     .single();
 
   if (error || !data) {
-    loadingEl.classList.add("hidden");
-    errorEl.classList.remove("hidden");
+    loadingEl.style.display = "none";
+    errorEl.style.display = "block";
     return;
   }
 
@@ -84,7 +87,9 @@ async function loadSeries() {
     feedEl.appendChild(item);
   });
 
-  loadingEl.classList.add("hidden");
+  // Галерея завантажилася — ховаємо "Завантаження..."
+  loadingEl.style.display = "none";
+  errorEl.style.display = "none";
 }
 
 loadSeries();
