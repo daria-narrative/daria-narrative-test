@@ -1,39 +1,27 @@
 const db = publicDb;
 
 const loadingEl = document.getElementById("series-loading");
-const contentEl = document.getElementById("series-content");
 const errorEl = document.getElementById("series-error");
-const titleEl = document.getElementById("series-title");
-const categoryEl = document.getElementById("series-category");
-const galleryEl = document.getElementById("series-gallery");
-const backLink = document.getElementById("back-link");
+const feedEl = document.getElementById("photo-feed");
 
 const lightbox = document.getElementById("lightbox");
-const lightboxImg = document.getElementById("lightbox-img");
-const btnClose = document.getElementById("lightbox-close");
-const btnPrev = document.getElementById("lightbox-prev");
-const btnNext = document.getElementById("lightbox-next");
+const lightboxImg = document.getElementById("lightboxImg");
+const btnClose = document.getElementById("lightboxClose");
+const btnPrev = document.getElementById("lightboxPrev");
+const btnNext = document.getElementById("lightboxNext");
 
 let images = [];
 let currentIndex = 0;
 
-function categoryLabel(category) {
-  return category === "lovestory" ? "Love Story" : "Індивідуальна зйомка";
-}
-
-function backUrl(category) {
-  return category === "individual" ? "individual.html" : "lovestory.html";
-}
-
 function openLightbox(index) {
   currentIndex = index;
   lightboxImg.src = images[currentIndex];
-  lightbox.classList.remove("hidden");
+  lightbox.classList.add("active");
   document.body.style.overflow = "hidden";
 }
 
 function closeLightbox() {
-  lightbox.classList.add("hidden");
+  lightbox.classList.remove("active");
   document.body.style.overflow = "";
 }
 
@@ -48,7 +36,7 @@ btnPrev.addEventListener("click", (e) => { e.stopPropagation(); showNext(-1); })
 btnNext.addEventListener("click", (e) => { e.stopPropagation(); showNext(1); });
 lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", (e) => {
-  if (lightbox.classList.contains("hidden")) return;
+  if (!lightbox.classList.contains("active")) return;
   if (e.key === "Escape") closeLightbox();
   if (e.key === "ArrowLeft") showNext(-1);
   if (e.key === "ArrowRight") showNext(1);
@@ -75,28 +63,28 @@ async function loadSeries() {
     return;
   }
 
-  document.title = `${data.title} — daria.narrative`;
-  titleEl.textContent = data.title;
-  categoryEl.textContent = categoryLabel(data.category);
-  backLink.href = backUrl(data.category);
-  backLink.textContent = `← Назад до ${categoryLabel(data.category)}`;
+  document.title = `daria.narrative — ${data.title}`;
 
   images = [];
   if (data.cover_url) images.push(data.cover_url);
   if (Array.isArray(data.images)) images.push(...data.images);
 
-  galleryEl.innerHTML = "";
+  feedEl.innerHTML = "";
   images.forEach((url, index) => {
+    const item = document.createElement("div");
+    item.className = "photo-item";
+
     const img = document.createElement("img");
     img.src = url;
     img.alt = `${data.title} — фото ${index + 1}`;
     img.loading = "lazy";
     img.addEventListener("click", () => openLightbox(index));
-    galleryEl.appendChild(img);
+
+    item.appendChild(img);
+    feedEl.appendChild(item);
   });
 
   loadingEl.classList.add("hidden");
-  contentEl.classList.remove("hidden");
 }
 
 loadSeries();
