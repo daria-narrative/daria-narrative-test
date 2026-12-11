@@ -1,4 +1,4 @@
-const db = supabaseClient;
+const db = publicDb;
 
 const loadingEl = document.getElementById("series-loading");
 const contentEl = document.getElementById("series-content");
