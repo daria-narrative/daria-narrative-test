@@ -1,5 +1,39 @@
 .hidden { display: none !important; }
 
+/* --- Шапка, як на всьому сайті --- */
+.site-header {
+  text-align: center;
+  padding: 28px 20px 18px;
+  border-bottom: 1px solid #e8e3da;
+  background: #fff;
+}
+.site-header .logo {
+  display: block;
+  font-family: "Alex Brush", "Cormorant Garamond", serif;
+  font-size: 38px;
+  color: #2c2a26;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 28px;
+}
+.site-nav a {
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #2c2a26;
+  text-decoration: none;
+}
+.site-nav a:hover {
+  color: #8f9a5a;
+}
+
+/* --- Сторінка серії --- */
 .series-page {
   max-width: 1100px;
   margin: 0 auto;
@@ -7,18 +41,24 @@
 }
 .series-page h1 {
   text-align: center;
-  font-weight: normal;
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 400;
+  font-size: 38px;
   margin: 10px 0 6px;
 }
 .series-category {
   text-align: center;
   color: #8a857c;
-  font-size: 14px;
+  font-family: "Montserrat", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   margin: 0 0 28px;
 }
 .series-page #back-link {
   color: #8f9a5a;
   text-decoration: none;
+  font-family: "Montserrat", sans-serif;
   font-size: 14px;
 }
 .series-gallery {
@@ -36,8 +76,11 @@
 #series-loading, #series-error {
   text-align: center;
   color: #8a857c;
+  font-family: "Montserrat", sans-serif;
   padding: 40px 0;
 }
+
+/* --- Lightbox --- */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -67,6 +110,10 @@
 .lightbox-close { top: 16px; right: 16px; }
 .lightbox-prev { left: 16px; top: 50%; transform: translateY(-50%); }
 .lightbox-next { right: 16px; top: 50%; transform: translateY(-50%); }
+
 @media (max-width: 720px) {
   .series-gallery { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .site-header .logo { font-size: 32px; }
+  .site-nav { gap: 8px 18px; }
+  .series-page h1 { font-size: 30px; }
 }
