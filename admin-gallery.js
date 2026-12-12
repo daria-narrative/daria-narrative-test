@@ -19,6 +19,7 @@ async function loadPhotoshoots() {
   const { data, error } = await supabaseClient
     .from(TABLE)
     .select("*")
+    .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -32,7 +33,7 @@ async function loadPhotoshoots() {
     return;
   }
 
-  data.forEach((item) => {
+  data.forEach((item, index) => {
     const row = document.createElement("div");
     row.className = "item";
     const left = document.createElement("div");
@@ -45,7 +46,7 @@ async function loadPhotoshoots() {
     const info = document.createElement("div");
     info.className = "item-info";
     const name = document.createElement("strong");
-    name.textContent = item.title;
+    name.textContent = `${index + 1}. ${item.title}`;
     const details = document.createElement("small");
     const count = (item.images || []).length;
     const status = item.status === "draft" ? "Чернетка" : "Опубліковано";
@@ -53,6 +54,25 @@ async function loadPhotoshoots() {
     info.append(name, details);
     left.append(img, info);
     const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    // Кнопки порядку — ↑ ↓
+    const upBtn = document.createElement("button");
+    upBtn.type = "button";
+    upBtn.className = "btn-outline";
+    upBtn.textContent = "↑";
+    upBtn.title = "Вгору — зробити раніше";
+    upBtn.disabled = index === 0;
+    upBtn.addEventListener("click", () => movePhotoshoot(data, index, -1));
+
+    const downBtn = document.createElement("button");
+    downBtn.type = "button";
+    downBtn.className = "btn-outline";
+    downBtn.textContent = "↓";
+    downBtn.title = "Вниз — зробити пізніше";
+    downBtn.disabled = index === data.length - 1;
+    downBtn.addEventListener("click", () => movePhotoshoot(data, index, 1));
+
     const editLink = document.createElement("a");
     editLink.href = `admin-upload.html?id=${item.id}`;
     editLink.className = "btn-outline";
@@ -62,10 +82,39 @@ async function loadPhotoshoots() {
     deleteBtn.className = "btn-danger";
     deleteBtn.textContent = "Видалити";
     deleteBtn.addEventListener("click", () => deletePhotoshoot(item));
-    actions.append(editLink, deleteBtn);
+    actions.append(upBtn, downBtn, editLink, deleteBtn);
     row.append(left, actions);
     list.appendChild(row);
   });
+}
+
+async function movePhotoshoot(data, index, step) {
+  const current = data[index];
+  const neighbour = data[index + step];
+  if (!current || !neighbour) return;
+
+  const currentOrder = current.sort_order ?? index + 1;
+  const neighbourOrder = neighbour.sort_order ?? index + step + 1;
+
+  const { error: e1 } = await supabaseClient
+    .from(TABLE)
+    .update({ sort_order: neighbourOrder })
+    .eq("id", current.id);
+  if (e1) {
+    alert("Не вдалося змінити порядок: " + e1.message);
+    return;
+  }
+
+  const { error: e2 } = await supabaseClient
+    .from(TABLE)
+    .update({ sort_order: currentOrder })
+    .eq("id", neighbour.id);
+  if (e2) {
+    alert("Не вдалося змінити порядок: " + e2.message);
+    return;
+  }
+
+  await loadPhotoshoots();
 }
 
 async function deletePhotoshoot(item) {
