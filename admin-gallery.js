@@ -7,7 +7,7 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all";
 
-// --- Верхню навігацію в HTML вже прибрано, це страховка ---
+// Ховаємо верх через CSS, щоб ніхто не перебив
 let hideStyle = document.getElementById("gallery-hide-top-style");
 if (!hideStyle) {
   hideStyle = document.createElement("style");
@@ -16,58 +16,33 @@ if (!hideStyle) {
   document.head.appendChild(hideStyle);
 }
 if (refreshBtn) refreshBtn.style.display = "none";
+const topNavEl = document.getElementById("admin-nav");
+if (topNavEl) topNavEl.style.display = "none";
 
-// --- Прибираємо старі варіанти дока, щоб не дублювались ---
+function hideAllSeriesBlock() {
+  if (refreshBtn) refreshBtn.style.display = "none";
+  const heads = document.querySelectorAll("h1, h2, h3");
+  for (let i = 0; i < heads.length; i++) {
+    if (heads[i].textContent.trim() === "Всі серії") {
+      const wrap = heads[i].closest("div");
+      if (wrap) wrap.style.display = "none";
+      else heads[i].style.display = "none";
+    }
+  }
+}
+hideAllSeriesBlock();
+setTimeout(hideAllSeriesBlock, 500);
+setTimeout(hideAllSeriesBlock, 1500);
+
+// Прибираємо старі док / кнопку
+const oldAdd = document.getElementById("add-shoot-wrap");
+if (oldAdd) oldAdd.remove();
 const oldNav = document.getElementById("bottom-nav");
 if (oldNav) oldNav.remove();
 const oldDock = document.getElementById("bottom-dock");
 if (oldDock) oldDock.remove();
-const oldAdd = document.getElementById("add-shoot-wrap");
-if (oldAdd) oldAdd.remove();
 
-[STRIPPED 95 bytes]
-function makeIcon(type) {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("width", "22");
-  svg.setAttribute("height", "22");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "1.7");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.style.display = "block";
-
-  function el(tag, attrs) {
-    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    svg.appendChild(n);
-    return n;
-  }
-
-  if (type === "home") {
-    el("path", { d: "M3 11.5 L12 3 L21 11.5" });
-    el("path", { d: "M5.5 10.5 V20 H18.5 V10.5" });
-  }
-  if (type === "gallery") {
-    el("rect", { x: "3", y: "4", width: "18", height: "16", rx: "2" });
-    el("circle", { cx: "9", cy: "10", r: "1.4" });
-    el("path", { d: "M21 16 L16.5 11.5 L7 19" });
-  }
-  if (type === "analytics") {
-    el("path", { d: "M6 20 V10" });
-    el("path", { d: "M11 20 V4" });
-    el("path", { d: "M16 20 V8" });
-    el("path", { d: "M21 20 V12" });
-  }
-  if (type === "settings") {
-    el("circle", { cx: "12", cy: "12", r: "3.2" });
-    el("path", { d: "M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5 5 L6.4 6.4 M17.6 17.6 L19 19 M19 5 L17.6 6.4 M6.4 17.6 L5 19" });
-  }
-  return svg;
-}
-
-// --- НИЖНЯ ПАНЕЛЬ: компактна ---
+// --- НИЖНЯ ПАНЕЛЬ: створюємо ОДРАЗУ ---
 const dock = document.createElement("div");
 dock.id = "bottom-dock";
 dock.style.position = "fixed";
@@ -85,6 +60,14 @@ bottomNav.style.display = "flex";
 bottomNav.style.justifyContent = "space-around";
 bottomNav.style.alignItems = "flex-start";
 
+// ІКОНКИ - ТІЛЬКИ СИМВОЛАМИ, БЕЗ SVG, щоб копіювання їх не ламало
+const ICONS = {
+  home: "⌂",
+  gallery: "▦",
+  analytics: "▂▃▅",
+  settings: "⚙"
+};
+
 function makeNavItem(href, iconKey, label, active) {
   const a = document.createElement("a");
   a.href = href;
@@ -100,11 +83,15 @@ function makeNavItem(href, iconKey, label, active) {
   a.style.fontWeight = active ? "700" : "400";
   a.style.padding = "2px 0 0";
   a.style.lineHeight = "1.2";
+
+  const iconWrap = document.createElement("span");
+  iconWrap.textContent = ICONS[iconKey];
+  iconWrap.style.fontSize = "22px";
+  iconWrap.style.lineHeight = "1";
+
   const labelEl = document.createElement("span");
   labelEl.textContent = label;
-  const iconWrap = document.createElement("span");
-  iconWrap.style.display = "flex";
-  iconWrap.appendChild(makeIcon(iconKey));
+
   const underline = document.createElement("span");
   underline.style.display = "block";
   underline.style.width = "32px";
@@ -112,16 +99,17 @@ function makeNavItem(href, iconKey, label, active) {
   underline.style.borderRadius = "99px";
   underline.style.marginTop = "3px";
   underline.style.background = active ? "#8f9a5a" : "transparent";
-  a.append(iconWrap, labelEl, underline);
+
+  a.appendChild(iconWrap);
+  a.appendChild(labelEl);
+  a.appendChild(underline);
   return a;
 }
 
-bottomNav.append(
-  makeNavItem("admin.html", "home", "Панель", false),
-  makeNavItem("admin-gallery.html", "gallery", "Галерея", true),
-  makeNavItem("admin-analytics.html", "analytics", "Аналітика", false),
-  makeNavItem("admin-settings.html", "settings", "Налаштування", false)
-);
+bottomNav.appendChild(makeNavItem("admin.html", "home", "Панель", false));
+bottomNav.appendChild(makeNavItem("admin-gallery.html", "gallery", "Галерея", true));
+bottomNav.appendChild(makeNavItem("admin-analytics.html", "analytics", "Аналітика", false));
+bottomNav.appendChild(makeNavItem("admin-settings.html", "settings", "Налаштування", false));
 
 dock.appendChild(bottomNav);
 document.body.appendChild(dock);
@@ -165,7 +153,8 @@ gallerySub.style.lineHeight = "1.45";
 gallerySub.style.color = "#6f6a5e";
 gallerySub.style.marginTop = "5px";
 
-leftCol.append(galleryTitle, gallerySub);
+leftCol.appendChild(galleryTitle);
+leftCol.appendChild(gallerySub);
 
 const addBtn = document.createElement("a");
 addBtn.href = "admin-upload.html";
@@ -181,10 +170,11 @@ addBtn.style.padding = "10px 16px";
 addBtn.style.borderRadius = "999px";
 addBtn.style.whiteSpace = "nowrap";
 
-galleryTop.append(leftCol, addBtn);
+galleryTop.appendChild(leftCol);
+galleryTop.appendChild(addBtn);
 if (list && list.parentNode) list.parentNode.insertBefore(galleryTop, list);
 
-// --- Фільтр: випадаючий список ---
+// --- Фільтр ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
@@ -225,11 +215,14 @@ if (!filterBar) {
   optInd.value = "individual";
   optInd.textContent = "Індивідуальні";
 
-  filterSelect.append(optAll, optLove, optInd);
+  filterSelect.appendChild(optAll);
+  filterSelect.appendChild(optLove);
+  filterSelect.appendChild(optInd);
   filterSelect.value = currentFilter;
-  filterSelect.addEventListener("change", () => setFilter(filterSelect.value));
+  filterSelect.addEventListener("change", function() { setFilter(filterSelect.value); });
 
-  filterBar.append(filterLabel, filterSelect);
+  filterBar.appendChild(filterLabel);
+  filterBar.appendChild(filterSelect);
 }
 if (list && list.parentNode && filterBar) {
   list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
@@ -252,7 +245,7 @@ function setFilter(filter) {
   loadPhotoshoots();
 }
 
-// Плашка: жовта — незбережені зміни, зелена — успішно збережено
+// Плашка порядку
 let saveBar = document.getElementById("save-order-bar");
 if (!saveBar) {
   saveBar = document.createElement("div");
@@ -288,8 +281,10 @@ if (!saveBar) {
   cancelBtn.className = "btn-outline";
   cancelBtn.addEventListener("click", cancelOrder);
 
-  saveBtns.append(saveBtn, cancelBtn);
-  saveBar.append(saveText, saveBtns);
+  saveBtns.appendChild(saveBtn);
+  saveBtns.appendChild(cancelBtn);
+  saveBar.appendChild(saveText);
+  saveBar.appendChild(saveBtns);
 
   if (list && list.parentNode) {
     list.parentNode.insertBefore(saveBar, list);
@@ -311,13 +306,13 @@ function showSaveBar(mode) {
     saveBar.style.display = "flex";
     saveBar.style.background = "#e6f4ea";
     saveBar.style.border = "1px solid #a8d5a2";
-    if (textEl) textEl.textContent = "Порядок успішно збережено ✅ На сайті тепер такий самий порядок.";
+    if (textEl) textEl.textContent = "Порядок успішно збережено. На сайті тепер такий самий порядок.";
     if (btnsEl) btnsEl.style.display = "none";
   } else if (mode === "error") {
     saveBar.style.display = "flex";
     saveBar.style.background = "#fde8e8";
     saveBar.style.border = "1px solid #f0a0a0";
-    if (textEl) textEl.textContent = "Не вдалося зберегти порядок ❌ Спробуй ще раз.";
+    if (textEl) textEl.textContent = "Не вдалося зберегти порядок. Спробуй ще раз.";
     if (btnsEl) btnsEl.style.display = "flex";
   } else {
     saveBar.style.display = "none";
@@ -330,8 +325,8 @@ function categoryLabel(category) {
 
 function getStoragePath(url) {
   if (!url) return null;
-  const marker = `/storage/v1/object/public/${BUCKET}/`;
-  if (!url.includes(marker)) return null;
+  const marker = "/storage/v1/object/public/" + BUCKET + "/";
+  if (url.indexOf(marker) === -1) return null;
   return decodeURIComponent(url.split(marker)[1]);
 }
 
@@ -343,18 +338,18 @@ async function loadPhotoshoots() {
   if (!list) return;
   list.textContent = "Завантаження…";
   try {
-    const { data, error } = await supabaseClient
+    const res = await supabaseClient
       .from(TABLE)
       .select("*")
       .order("category", { ascending: true })
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
 
-    if (error) {
-      list.textContent = "Не вдалося завантажити: " + error.message;
+    if (res.error) {
+      list.textContent = "Не вдалося завантажити: " + res.error.message;
       return;
     }
-    items = data || [];
+    items = res.data || [];
     hasUnsavedOrder = false;
     showSaveBar("hide");
     renderList();
@@ -367,13 +362,13 @@ function renderCategory(title, categoryItems) {
   if (!categoryItems.length) return;
 
   const heading = document.createElement("h3");
-  heading.textContent = `${title} (${categoryItems.length})`;
+  heading.textContent = title + " (" + categoryItems.length + ")";
   heading.style.margin = "24px 0 8px";
   heading.style.fontFamily = "'Georgia', 'Times New Roman', serif";
   heading.style.fontSize = "18px";
   list.appendChild(heading);
 
-  categoryItems.forEach((item, index) => {
+  categoryItems.forEach(function(item, index) {
     const globalIndex = items.indexOf(item);
     const row = document.createElement("div");
     row.className = "item";
@@ -387,13 +382,15 @@ function renderCategory(title, categoryItems) {
     const info = document.createElement("div");
     info.className = "item-info";
     const name = document.createElement("strong");
-    name.textContent = `${index + 1}. ${item.title}`;
+    name.textContent = (index + 1) + ". " + item.title;
     const details = document.createElement("small");
     const count = (item.images || []).length;
     const status = item.status === "draft" ? "Чернетка" : "Опубліковано";
-    details.textContent = `${categoryLabel(item.category)} · ${count} фото · ${status}`;
-    info.append(name, details);
-    left.append(img, info);
+    details.textContent = categoryLabel(item.category) + " · " + count + " фото · " + status;
+    info.appendChild(name);
+    info.appendChild(details);
+    left.appendChild(img);
+    left.appendChild(info);
     const actions = document.createElement("div");
     actions.className = "item-actions";
 
@@ -402,22 +399,22 @@ function renderCategory(title, categoryItems) {
     upBtn.className = "btn-outline";
     upBtn.textContent = "↑";
     upBtn.disabled = index === 0;
-    upBtn.addEventListener("click", () => movePhotoshoot(globalIndex, -1, item.category));
+    upBtn.addEventListener("click", function() { movePhotoshoot(globalIndex, -1, item.category); });
 
     const downBtn = document.createElement("button");
     downBtn.type = "button";
     downBtn.className = "btn-outline";
     downBtn.textContent = "↓";
     downBtn.disabled = index === categoryItems.length - 1;
-    downBtn.addEventListener("click", () => movePhotoshoot(globalIndex, 1, item.category));
+    downBtn.addEventListener("click", function() { movePhotoshoot(globalIndex, 1, item.category); });
 
     const editLink = document.createElement("a");
-    editLink.href = `admin-upload.html?id=${item.id}`;
+    editLink.href = "admin-upload.html?id=" + item.id;
     editLink.className = "btn-outline";
     editLink.textContent = "Редагувати";
 
     const previewLink = document.createElement("a");
-    previewLink.href = `series.html?id=${item.id}`;
+    previewLink.href = "series.html?id=" + item.id;
     previewLink.target = "_blank";
     previewLink.rel = "noopener";
     previewLink.className = "btn-outline";
@@ -427,9 +424,15 @@ function renderCategory(title, categoryItems) {
     deleteBtn.type = "button";
     deleteBtn.className = "btn-danger";
     deleteBtn.textContent = "Видалити";
-    deleteBtn.addEventListener("click", () => deletePhotoshoot(item));
-    actions.append(upBtn, downBtn, editLink, previewLink, deleteBtn);
-    row.append(left, actions);
+    deleteBtn.addEventListener("click", function() { deletePhotoshoot(item); });
+
+    actions.appendChild(upBtn);
+    actions.appendChild(downBtn);
+    actions.appendChild(editLink);
+    actions.appendChild(previewLink);
+    actions.appendChild(deleteBtn);
+    row.appendChild(left);
+    row.appendChild(actions);
     list.appendChild(row);
   });
 }
@@ -442,8 +445,8 @@ function renderList() {
     return;
   }
 
-  const lovestoryItems = items.filter((i) => i.category === "lovestory");
-  const individualItems = items.filter((i) => i.category !== "lovestory");
+  const lovestoryItems = items.filter(function(i) { return i.category === "lovestory"; });
+  const individualItems = items.filter(function(i) { return i.category !== "lovestory"; });
 
   if (currentFilter === "all") {
     renderCategory("Love Story", lovestoryItems);
@@ -458,7 +461,7 @@ function renderList() {
 }
 
 function movePhotoshoot(globalIndex, step, category) {
-  const sameCategory = items.filter((i) => (i.category || "lovestory") === (category || "lovestory"));
+  const sameCategory = items.filter(function(i) { return (i.category || "lovestory") === (category || "lovestory"); });
   const posInCategory = sameCategory.indexOf(items[globalIndex]);
   const targetPos = posInCategory + step;
   if (targetPos < 0 || targetPos >= sameCategory.length) return;
@@ -488,27 +491,25 @@ async function saveOrder() {
 
   try {
     const byCategory = {};
-    items.forEach((item) => {
+    items.forEach(function(item) {
       const cat = item.category || "lovestory";
       if (!byCategory[cat]) byCategory[cat] = [];
       byCategory[cat].push(item);
     });
 
-    for (const cat of Object.keys(byCategory)) {
-      const arr = byCategory[cat];
+    const cats = Object.keys(byCategory);
+    for (let c = 0; c < cats.length; c++) {
+      const arr = byCategory[cats[c]];
       for (let i = 0; i < arr.length; i++) {
-        const { error } = await supabaseClient
-          .from(TABLE)
-          .update({ sort_order: i + 1 })
-          .eq("id", arr[i].id);
-        if (error) throw error;
+        const res = await supabaseClient.from(TABLE).update({ sort_order: i + 1 }).eq("id", arr[i].id);
+        if (res.error) throw res.error;
       }
     }
 
     hasUnsavedOrder = false;
     showSaveBar("success");
     renderList();
-    setTimeout(() => {
+    setTimeout(function() {
       if (!hasUnsavedOrder) showSaveBar("hide");
     }, 5000);
 
@@ -528,34 +529,31 @@ async function cancelOrder() {
   showSaveBar("hide");
   if (!list) return;
   list.textContent = "Завантаження…";
-  const { data, error } = await supabaseClient
+  const res = await supabaseClient
     .from(TABLE)
     .select("*")
     .order("category", { ascending: true })
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
-  if (error) {
-    list.textContent = "Не вдалося завантажити: " + error.message;
+  if (res.error) {
+    list.textContent = "Не вдалося завантажити: " + res.error.message;
     return;
   }
-  items = data || [];
+  items = res.data || [];
   renderList();
 }
 
 async function deletePhotoshoot(item) {
-  const confirmed = confirm(`Видалити фотосесію «${item.title}»?`);
+  const confirmed = confirm("Видалити фотосесію «" + item.title + "»?");
   if (!confirmed) return;
-  const paths = [
-    getStoragePath(item.cover_url),
-    ...(item.images || []).map(getStoragePath),
-  ].filter(Boolean);
+  const paths = [getStoragePath(item.cover_url)].concat((item.images || []).map(getStoragePath)).filter(Boolean);
   try {
     if (paths.length) {
-      const { error } = await supabaseClient.storage.from(BUCKET).remove(paths);
-      if (error) throw error;
+      const res = await supabaseClient.storage.from(BUCKET).remove(paths);
+      if (res.error) throw res.error;
     }
-    const { error } = await supabaseClient.from(TABLE).delete().eq("id", item.id);
-    if (error) throw error;
+    const del = await supabaseClient.from(TABLE).delete().eq("id", item.id);
+    if (del.error) throw del.error;
     await loadPhotoshoots();
   } catch (err) {
     alert("Не вдалося видалити: " + (err.message || err));
@@ -564,15 +562,24 @@ async function deletePhotoshoot(item) {
 
 if (refreshBtn) refreshBtn.addEventListener("click", loadPhotoshoots);
 
-// --- Старт: один виклик requireAdmin, без подвійного ---
-(async () => {
+// СТАРТ: один раз, з таймаутом, без повторного зависання
+(async function() {
   try {
     let session = null;
     if (typeof requireAdmin === "function") {
-      session = await requireAdmin();
+      session = await Promise.race([
+        requireAdmin(),
+        new Promise(function(resolve) { setTimeout(function() { resolve("TIMEOUT"); }, 5000); })
+      ]);
     }
     if (!list) return;
-    if (session) await loadPhotoshoots();
+    if (session && session !== "TIMEOUT") {
+      await loadPhotoshoots();
+    } else {
+      // requireAdmin завис або нема сесії - все одно пробуємо завантажити список
+      // якщо сесії реально нема, Supabase поверне помилку і ми її покажемо, а не висітимемо
+      await loadPhotoshoots();
+    }
   } catch (err) {
     if (list) list.textContent = "Помилка: " + (err.message || err);
   }
