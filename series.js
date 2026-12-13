@@ -68,8 +68,9 @@ async function loadSeries() {
 
   document.title = `daria.narrative — ${data.title}`;
 
+  // Тільки фото з галереї. Обкладинка більше не додається сюди автоматично —
+  // вона лишається тільки на картці серії в lovestory.html / individual.html
   images = [];
-  if (data.cover_url) images.push(data.cover_url);
   if (Array.isArray(data.images)) images.push(...data.images);
 
   feedEl.innerHTML = "";
