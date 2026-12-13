@@ -7,7 +7,7 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all"; // all | lovestory | individual
 
-// --- Прибираємо зверху Всі серії + Оновити, вони не потрібні ---
+// --- Прибираємо старі Всі серії + Оновити, ставимо гарний компактний заголовок ---
 if (refreshBtn) {
   refreshBtn.style.display = "none";
 }
@@ -22,6 +22,33 @@ document.querySelectorAll("h1, h2, h3").forEach((el) => {
   }
 });
 
+// Новий верх — Мої зйомки, щоб не було пустої білої плями
+let galleryTop = document.getElementById("gallery-top");
+if (!galleryTop) {
+  galleryTop = document.createElement("div");
+  galleryTop.id = "gallery-top";
+  galleryTop.style.margin = "4px 0 18px";
+
+  const galleryTitle = document.createElement("div");
+  galleryTitle.textContent = "Мої зйомки";
+  galleryTitle.style.fontSize = "22px";
+  galleryTitle.style.fontWeight = "700";
+  galleryTitle.style.lineHeight = "1.2";
+  galleryTitle.style.color = "#2b2b2b";
+
+  const gallerySub = document.createElement("div");
+  gallerySub.textContent = "Тут ти міняєш порядок, редагуєш і видаляєш серії";
+  gallerySub.style.fontSize = "14px";
+  gallerySub.style.opacity = "0.65";
+  gallerySub.style.marginTop = "6px";
+
+  galleryTop.append(galleryTitle, gallerySub);
+
+  if (list && list.parentNode) {
+    list.parentNode.insertBefore(galleryTop, list);
+  }
+}
+
 // --- Фільтр: випадаючий список ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
@@ -29,14 +56,16 @@ if (!filterBar) {
   filterBar.id = "filter-bar";
   filterBar.style.display = "flex";
   filterBar.style.flexDirection = "column";
-  filterBar.style.gap = "6px";
-  filterBar.style.margin = "12px 0";
+  filterBar.style.gap = "8px";
+  filterBar.style.margin = "0 0 20px";
 
   const filterLabel = document.createElement("label");
   filterLabel.textContent = "Оберіть категорію зйомки";
   filterLabel.htmlFor = "category-filter";
-  filterLabel.style.fontSize = "13px";
-  filterLabel.style.opacity = "0.7";
+  filterLabel.style.fontSize = "15px";
+  filterLabel.style.fontWeight = "600";
+  filterLabel.style.color = "#2b2b2b";
+  filterLabel.style.opacity = "1";
 
   const filterSelect = document.createElement("select");
   filterSelect.id = "category-filter";
@@ -67,7 +96,12 @@ if (!filterBar) {
   filterBar.append(filterLabel, filterSelect);
 
   if (list && list.parentNode) {
-    list.parentNode.insertBefore(filterBar, list);
+    // Ставимо фільтр одразу під Мої зйомки
+    if (galleryTop && galleryTop.nextSibling) {
+      list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
+    } else {
+      list.parentNode.insertBefore(filterBar, list);
+    }
   }
 }
 
