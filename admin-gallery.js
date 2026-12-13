@@ -7,7 +7,7 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all"; // all | lovestory | individual
 
-// --- Прибираємо старі Всі серії + Оновити, ставимо гарний компактний заголовок ---
+// --- Прибираємо зверху Всі серії + Оновити, вони не потрібні ---
 if (refreshBtn) {
   refreshBtn.style.display = "none";
 }
@@ -21,6 +21,87 @@ document.querySelectorAll("h1, h2, h3").forEach((el) => {
     }
   }
 });
+
+// --- Прибираємо верхню навігацію, ставимо нижню ---
+const topNav = document.getElementById("admin-nav");
+if (topNav) topNav.style.display = "none";
+
+// Нижня панель — як в додатках
+let bottomNav = document.getElementById("bottom-nav");
+if (!bottomNav) {
+  bottomNav = document.createElement("div");
+  bottomNav.id = "bottom-nav";
+  bottomNav.style.position = "fixed";
+  bottomNav.style.left = "0";
+  bottomNav.style.right = "0";
+  bottomNav.style.bottom = "0";
+  bottomNav.style.zIndex = "100";
+  bottomNav.style.display = "flex";
+  bottomNav.style.justifyContent = "space-around";
+  bottomNav.style.alignItems = "center";
+  bottomNav.style.background = "#fff";
+  bottomNav.style.borderTop = "1px solid #e5e0d5";
+  bottomNav.style.padding = "10px 0 calc(10px + env(safe-area-inset-bottom))";
+  bottomNav.style.boxShadow = "0 -2px 12px rgba(0,0,0,0.06)";
+
+  const makeNavItem = (href, icon, label, active) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.style.display = "flex";
+    a.style.flexDirection = "column";
+    a.style.alignItems = "center";
+    a.style.gap = "4px";
+    a.style.textDecoration = "none";
+    a.style.fontSize = "13px";
+    a.style.color = active ? "#8f9a5a" : "#3a3a3a";
+    a.style.fontWeight = active ? "700" : "400";
+    a.style.flex = "1";
+    const iconEl = document.createElement("span");
+    iconEl.textContent = icon;
+    iconEl.style.fontSize = "22px";
+    const labelEl = document.createElement("span");
+    labelEl.textContent = label;
+    a.append(iconEl, labelEl);
+    return a;
+  };
+
+  bottomNav.append(
+    makeNavItem("admin.html", "🏠", "Панель", false),
+    makeNavItem("admin-gallery.html", "🖼️", "Галерея", true),
+    makeNavItem("admin-analytics.html", "📊", "Аналітика", false),
+    makeNavItem("admin-settings.html", "⚙️", "Налаштування", false)
+  );
+
+  document.body.appendChild(bottomNav);
+  // Щоб нижня панель не перекривала список
+  document.body.style.paddingBottom = "90px";
+}
+
+// Кнопка + Додати нову зйомку — внизу галереї, над нижньою панеллю
+let addBtnWrap = document.getElementById("add-shoot-wrap");
+if (!addBtnWrap) {
+  addBtnWrap = document.createElement("div");
+  addBtnWrap.id = "add-shoot-wrap";
+  addBtnWrap.style.margin = "24px 0 8px";
+
+  const addBtn = document.createElement("a");
+  addBtn.href = "admin-upload.html";
+  addBtn.textContent = "+ Додати нову зйомку";
+  addBtn.style.display = "block";
+  addBtn.style.textAlign = "center";
+  addBtn.style.textDecoration = "none";
+  addBtn.style.background = "#8f9a5a";
+  addBtn.style.color = "#fff";
+  addBtn.style.fontSize = "18px";
+  addBtn.style.fontWeight = "700";
+  addBtn.style.padding = "16px";
+  addBtn.style.borderRadius = "12px";
+
+  addBtnWrap.appendChild(addBtn);
+  if (list && list.parentNode) {
+    list.parentNode.insertBefore(addBtnWrap, list.nextSibling);
+  }
+}
 
 // Новий верх — Мої зйомки, щоб не було пустої білої плями
 let galleryTop = document.getElementById("gallery-top");
@@ -96,7 +177,6 @@ if (!filterBar) {
   filterBar.append(filterLabel, filterSelect);
 
   if (list && list.parentNode) {
-    // Ставимо фільтр одразу під Мої зйомки
     if (galleryTop && galleryTop.nextSibling) {
       list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
     } else {
@@ -320,6 +400,12 @@ function renderList() {
   } else if (currentFilter === "individual") {
     if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
     else renderCategory("Індивідуальні", individualItems);
+  }
+
+  // Кнопка + Додати завжди внизу списку, навіть після перерендеру
+  const addWrap = document.getElementById("add-shoot-wrap");
+  if (addWrap && list && list.parentNode) {
+    list.parentNode.insertBefore(addWrap, list.nextSibling);
   }
 }
 
