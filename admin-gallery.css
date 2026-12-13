@@ -218,24 +218,39 @@ html, body, main.container {
   background: #fff !important;
   background-color: #fff !important;
 }
-body { padding-bottom: 84px !important; }
+body { padding-bottom: 96px !important; }
 .card {
   background: #fff !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-/* Шапка: логотип зліва, значок справа + тонка лінія знизу */
+/* Шапка: лого по центру як на сайті, профіль справа */
 .header {
+  position: relative !important;
   display: flex !important;
-  justify-content: space-between !important;
+  justify-content: center !important;
   align-items: center !important;
   gap: 12px;
   background: #fff !important;
   border: none !important;
   border-bottom: 1px solid #eee !important;
   box-shadow: none !important;
-  padding: 14px 0 12px !important;
+  padding: 18px 0 16px !important;
+  min-height: 64px;
+}
+
+/* ЛОГО - ЯК НА САМОМУ САЙТІ */
+.brand-title {
+  font-family: 'Georgia', 'Times New Roman', serif !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  font-size: 32px !important;
+  line-height: 1 !important;
+  letter-spacing: -0.5px !important;
+  color: #8f9a5a !important;
+  margin: 0 !important;
+  text-align: center !important;
 }
 
 /* Напис "Галерея — всі фотосесії" - ховаємо */
@@ -266,14 +281,18 @@ body { padding-bottom: 84px !important; }
   padding-bottom: 10px !important;
 }
 
-/* === ЗНАЧОК ПРОФІЛЮ - НОРМАЛЬНИЙ, РІВНИЙ === */
+/* === ЗНАЧОК ПРОФІЛЮ - справа, рівний === */
 .profile-btn {
+  position: absolute !important;
+  right: 0 !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
   width: 44px;
   height: 44px;
   flex-shrink: 0;
   border-radius: 50%;
   background: #fff;
-  border: 2.5px solid #2b2b2b;
+  border: 2px solid #2b2b2b;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -289,7 +308,7 @@ body { padding-bottom: 84px !important; }
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2.5px solid #2b2b2b;
+  border: 2px solid #2b2b2b;
   flex-shrink: 0;
 }
 
@@ -297,26 +316,34 @@ body { padding-bottom: 84px !important; }
   display: block;
   width: 24px;
   height: 12px;
-  border: 2.5px solid #2b2b2b;
+  border: 2px solid #2b2b2b;
   border-bottom: none;
   border-radius: 24px 24px 0 0;
   margin-top: 3px;
   flex-shrink: 0;
 }
 
-/* === НИЖНЯ ПАНЕЛЬ - БІЛА, З ТОНКОЮ ЛІНІЄЮ ЗВЕРХУ === */
+/* === НИЖНЯ ПАНЕЛЬ - ЯК НА IPHONE, ПЛАВАЮЧА ПІГУЛКА === */
 .bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
   z-index: 999;
-  background: #fff;
-  border-top: 1px solid #eee;
+  width: calc(100% - 24px);
+  max-width: 430px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 28px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
   display: flex;
   justify-content: space-around;
   align-items: flex-start;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  padding: 8px 8px 6px;
+  box-sizing: border-box;
 }
 
 .nav-item {
@@ -324,13 +351,16 @@ body { padding-bottom: 84px !important; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   text-decoration: none;
-  color: #6f6a5e;
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-size: 11px;
+  color: #8a8a8e;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
   line-height: 1.2;
   padding: 2px 0 0;
+  border-radius: 20px;
 }
 
 .nav-item.active {
@@ -338,44 +368,43 @@ body { padding-bottom: 84px !important; }
   font-weight: 700;
 }
 
-.nav-item.active .nav-icon {
-  background: rgba(143, 154, 90, 0.16);
-  border-color: rgba(143, 154, 90, 0.4);
-}
-
-.nav-item.active::after {
-  content: "";
-  display: block;
-  width: 32px;
-  height: 3px;
-  border-radius: 99px;
-  background: #8f9a5a;
-  margin-top: 1px;
-}
-
-/* Кружечок за іконкою */
+/* iPhone: без кружечків, тільки тонка іконка */
 .nav-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #f4f2ec;
-  border: 1px solid #e6e1d6;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
   box-sizing: border-box;
-  overflow: hidden;
+  background: transparent !important;
+  border: none !important;
 }
 
-/* --- Іконка БУДИНОЧОК --- */
+.nav-item.active .nav-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
+/* Активна крапка знизу, як в iOS */
+.nav-item.active::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8f9a5a;
+  margin-top: 1px;
+}
+
+/* --- Іконка БУДИНОЧОК - тонка, як в iOS --- */
 .home-roof {
   position: absolute;
-  top: 9px;
+  top: 5px;
   left: 50%;
-  width: 18px;
-  height: 18px;
-  border: 2.5px solid #2b2b2b;
+  width: 17px;
+  height: 17px;
+  border: 1.8px solid currentColor;
   border-right: none;
   border-bottom: none;
   transform: translateX(-50%) rotate(45deg);
@@ -384,11 +413,11 @@ body { padding-bottom: 84px !important; }
 
 .home-body {
   position: absolute;
-  bottom: 8px;
+  bottom: 2px;
   left: 50%;
   width: 16px;
   height: 12px;
-  border: 2.5px solid #2b2b2b;
+  border: 1.8px solid currentColor;
   border-top: none;
   transform: translateX(-50%);
   border-radius: 0 0 2px 2px;
@@ -397,64 +426,64 @@ body { padding-bottom: 84px !important; }
 /* --- Іконка ГАЛЕРЕЯ --- */
 .gal-frame {
   position: absolute;
-  inset: 9px 8px;
-  border: 2.5px solid #2b2b2b;
-  border-radius: 2px;
+  inset: 3px 1px;
+  border: 1.8px solid currentColor;
+  border-radius: 3px;
 }
 
 .gal-mount {
   position: absolute;
-  bottom: 9px;
-  left: 8px;
-  width: 16px;
-  height: 10px;
-  border: 2.5px solid #2b2b2b;
+  bottom: 3px;
+  left: 1px;
+  width: 14px;
+  height: 9px;
+  border: 1.8px solid currentColor;
   border-bottom: none;
   border-right: none;
-  border-radius: 10px 0 0 0;
+  border-radius: 9px 0 0 0;
 }
 
 .gal-sun {
   position: absolute;
-  top: 13px;
-  right: 12px;
-  width: 6px;
-  height: 6px;
+  top: 6px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  border: 2px solid #2b2b2b;
+  border: 1.6px solid currentColor;
 }
 
 /* --- Іконка АНАЛІТИКА --- */
 .icon-analytics {
   align-items: flex-end;
   gap: 3px;
-  padding-bottom: 11px;
+  padding-bottom: 4px;
 }
 
 .icon-analytics .bar {
   display: block;
-  width: 5px;
-  background: #2b2b2b;
+  width: 4px;
+  background: currentColor;
   border-radius: 2px;
 }
 
-.icon-analytics .b1 { height: 9px; }
-.icon-analytics .b2 { height: 15px; }
-.icon-analytics .b3 { height: 21px; }
+.icon-analytics .b1 { height: 8px; }
+.icon-analytics .b2 { height: 13px; }
+.icon-analytics .b3 { height: 19px; }
 
 /* --- Іконка НАЛАШТУВАННЯ --- */
 .gear-circle {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
-  border: 2.5px dashed #2b2b2b;
+  border: 1.8px solid currentColor;
   display: block;
 }
 
 .gear-dot {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: #2b2b2b;
+  background: currentColor;
 }

@@ -26,11 +26,9 @@ hideAllSeriesBlock();
 setTimeout(hideAllSeriesBlock, 500);
 setTimeout(hideAllSeriesBlock, 1500);
 
-// Прибираємо старі док / кнопку
+// Прибираємо тільки старий док, НИЖНЮ ПАНЕЛЬ З HTML НЕ ЧІПАЄМО
 const oldAdd = document.getElementById("add-shoot-wrap");
 if (oldAdd) oldAdd.remove();
-const oldNav = document.getElementById("bottom-nav");
-if (oldNav) oldNav.remove();
 const oldDock = document.getElementById("bottom-dock");
 if (oldDock) oldDock.remove();
 
