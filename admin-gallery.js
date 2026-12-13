@@ -7,66 +7,49 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all"; // all | lovestory | individual
 
-// --- Кнопки перегляду сайту зверху ---
-let previewBar = document.getElementById("preview-site-bar");
-if (!previewBar) {
-  previewBar = document.createElement("div");
-  previewBar.id = "preview-site-bar";
-  previewBar.style.display = "flex";
-  previewBar.style.gap = "8px";
-  previewBar.style.flexWrap = "wrap";
-  previewBar.style.margin = "12px 0";
-
-  const lovestoryLink = document.createElement("a");
-  lovestoryLink.href = "lovestory.html";
-  lovestoryLink.target = "_blank";
-  lovestoryLink.rel = "noopener";
-  lovestoryLink.textContent = "Дивитись Love Story на сайті ↗";
-  lovestoryLink.className = "btn-outline";
-
-  const individualLink = document.createElement("a");
-  individualLink.href = "individual.html";
-  individualLink.target = "_blank";
-  individualLink.rel = "noopener";
-  individualLink.textContent = "Дивитись Індивідуальні на сайті ↗";
-  individualLink.className = "btn-outline";
-
-  previewBar.append(lovestoryLink, individualLink);
-  if (list && list.parentNode) {
-    list.parentNode.insertBefore(previewBar, list);
-  }
-}
-
-// --- Фільтр: Всі / Love Story / Індивідуальні ---
+// --- Фільтр: випадаючий список Категорія ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
   filterBar.id = "filter-bar";
   filterBar.style.display = "flex";
-  filterBar.style.gap = "8px";
-  filterBar.style.flexWrap = "wrap";
+  filterBar.style.flexDirection = "column";
+  filterBar.style.gap = "6px";
   filterBar.style.margin = "12px 0";
 
-  const makeFilterBtn = (filter, label) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = label;
-    btn.dataset.filter = filter;
-    btn.className = "btn-outline";
-    const active = filter === currentFilter;
-    btn.style.fontWeight = active ? "700" : "400";
-    btn.style.background = active ? "#8f9a5a" : "";
-    btn.style.color = active ? "#fff" : "";
-    btn.style.borderColor = active ? "#8f9a5a" : "";
-    btn.addEventListener("click", () => setFilter(filter));
-    return btn;
-  };
+  const filterLabel = document.createElement("label");
+  filterLabel.textContent = "Категорія";
+  filterLabel.htmlFor = "category-filter";
+  filterLabel.style.fontSize = "13px";
+  filterLabel.style.opacity = "0.7";
 
-  filterBar.append(
-    makeFilterBtn("all", "Всі серії"),
-    makeFilterBtn("lovestory", "Love Story"),
-    makeFilterBtn("individual", "Індивідуальні")
-  );
+  const filterSelect = document.createElement("select");
+  filterSelect.id = "category-filter";
+  filterSelect.style.padding = "12px";
+  filterSelect.style.borderRadius = "8px";
+  filterSelect.style.border = "1px solid #d8d3c5";
+  filterSelect.style.fontSize = "15px";
+  filterSelect.style.background = "#fff";
+  filterSelect.style.width = "100%";
+  filterSelect.style.boxSizing = "border-box";
+
+  const optAll = document.createElement("option");
+  optAll.value = "all";
+  optAll.textContent = "Всі серії";
+
+  const optLove = document.createElement("option");
+  optLove.value = "lovestory";
+  optLove.textContent = "Love Story";
+
+  const optInd = document.createElement("option");
+  optInd.value = "individual";
+  optInd.textContent = "Індивідуальні";
+
+  filterSelect.append(optAll, optLove, optInd);
+  filterSelect.value = currentFilter;
+  filterSelect.addEventListener("change", () => setFilter(filterSelect.value));
+
+  filterBar.append(filterLabel, filterSelect);
 
   if (list && list.parentNode) {
     list.parentNode.insertBefore(filterBar, list);
@@ -76,20 +59,17 @@ if (!filterBar) {
 function setFilter(filter) {
   if (hasUnsavedOrder) {
     const ok = confirm("У тебе є незбережені зміни порядку. Перейти до іншого фільтру і втратити їх?");
-    if (!ok) return;
+    if (!ok) {
+      const sel = document.getElementById("category-filter");
+      if (sel) sel.value = currentFilter;
+      return;
+    }
     hasUnsavedOrder = false;
     showSaveBar("hide");
   }
   currentFilter = filter;
-  if (filterBar) {
-    filterBar.querySelectorAll("button").forEach((btn) => {
-      const active = btn.dataset.filter === currentFilter;
-      btn.style.fontWeight = active ? "700" : "400";
-      btn.style.background = active ? "#8f9a5a" : "";
-      btn.style.color = active ? "#fff" : "";
-      btn.style.borderColor = active ? "#8f9a5a" : "";
-    });
-  }
+  const sel = document.getElementById("category-filter");
+  if (sel) sel.value = currentFilter;
   loadPhotoshoots();
 }
 
@@ -152,7 +132,7 @@ function showSaveBar(mode) {
     saveBar.style.display = "flex";
     saveBar.style.background = "#e6f4ea";
     saveBar.style.border = "1px solid #a8d5a2";
-    if (textEl) textEl.textContent = "Порядок успішно збережено ✅ На сайті тепер такий самий порядок. Натисни Дивитись на сайті, щоб перевірити.";
+    if (textEl) textEl.textContent = "Порядок успішно збережено ✅ На сайті тепер такий самий порядок.";
     if (btnsEl) btnsEl.style.display = "none";
   } else if (mode === "error") {
     saveBar.style.display = "flex";
@@ -201,29 +181,13 @@ async function loadPhotoshoots() {
   renderList();
 }
 
-function renderCategory(title, categoryItems, pageUrl) {
+function renderCategory(title, categoryItems) {
   if (!categoryItems.length) return;
-
-  const headingRow = document.createElement("div");
-  headingRow.style.display = "flex";
-  headingRow.style.justifyContent = "space-between";
-  headingRow.style.alignItems = "center";
-  headingRow.style.gap = "12px";
-  headingRow.style.margin = "24px 0 8px";
 
   const heading = document.createElement("h3");
   heading.textContent = `${title} (${categoryItems.length})`;
-  heading.style.margin = "0";
-
-  const viewLink = document.createElement("a");
-  viewLink.href = pageUrl;
-  viewLink.target = "_blank";
-  viewLink.rel = "noopener";
-  viewLink.textContent = "Дивитись на сайті ↗";
-  viewLink.className = "btn-outline";
-
-  headingRow.append(heading, viewLink);
-  list.appendChild(headingRow);
+  heading.style.margin = "24px 0 8px";
+  list.appendChild(heading);
 
   categoryItems.forEach((item, index) => {
     const globalIndex = items.indexOf(item);
@@ -301,14 +265,14 @@ function renderList() {
   const individualItems = items.filter((i) => i.category !== "lovestory");
 
   if (currentFilter === "all") {
-    renderCategory("Love Story", lovestoryItems, "lovestory.html");
-    renderCategory("Індивідуальні", individualItems, "individual.html");
+    renderCategory("Love Story", lovestoryItems);
+    renderCategory("Індивідуальні", individualItems);
   } else if (currentFilter === "lovestory") {
     if (!lovestoryItems.length) list.textContent = "Поки що немає Love Story.";
-    else renderCategory("Love Story", lovestoryItems, "lovestory.html");
+    else renderCategory("Love Story", lovestoryItems);
   } else if (currentFilter === "individual") {
     if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
-    else renderCategory("Індивідуальні", individualItems, "individual.html");
+    else renderCategory("Індивідуальні", individualItems);
   }
 }
 

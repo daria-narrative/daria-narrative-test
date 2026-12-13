@@ -35,25 +35,32 @@
   cursor: pointer;
 }
 
-/* Перегляд зверху + Фільтр — щоб не були голими лінками */
-#preview-site-bar,
+/* Фільтр — випадаючий список Категорія, як в admin-gallery.js */
 #filter-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0 20px;
 }
 
-#preview-site-bar a {
-  text-decoration: none;
-  white-space: nowrap;
+#filter-bar label {
+  font-size: 13px;
+  opacity: 0.7;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 
-#filter-bar button {
-  white-space: nowrap;
+#category-filter {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #d8d3c5;
+  font-size: 15px;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
 }
 
-/* Заголовок категорії Love Story (2) + Дивитись на сайті */
+/* Заголовок категорії Love Story (2) */
 #list > div:first-child {
   box-sizing: border-box;
 }
@@ -203,13 +210,5 @@
 
   #save-order-buttons button {
     flex: 1;
-  }
-
-  /* Перегляд + Фільтр на телефоні — в 2 колонки, не в одну лінію */
-  #preview-site-bar a,
-  #filter-bar button {
-    flex: 1 1 45%;
-    text-align: center;
-    white-space: normal;
   }
 }
