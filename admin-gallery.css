@@ -225,32 +225,31 @@ body { padding-bottom: 96px !important; }
   box-shadow: none !important;
 }
 
-/* Шапка: лого по центру як на сайті, профіль справа */
+/* Шапка: ЯК НА САЙТІ - лого зліва, профіль справа */
 .header {
-  position: relative !important;
   display: flex !important;
-  justify-content: center !important;
+  justify-content: space-between !important;
   align-items: center !important;
   gap: 12px;
   background: #fff !important;
   border: none !important;
   border-bottom: 1px solid #eee !important;
   box-shadow: none !important;
-  padding: 18px 0 16px !important;
-  min-height: 64px;
+  padding: 16px 0 14px !important;
+  min-height: 56px;
 }
 
-/* ЛОГО - ЯК НА САМОМУ САЙТІ */
+/* ЛОГО - ЯК НА САМОМУ САЙТІ: зліва, тонкий курсив, світло-оливковий */
 .brand-title {
-  font-family: 'Georgia', 'Times New Roman', serif !important;
+  font-family: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif !important;
   font-style: italic !important;
-  font-weight: 400 !important;
-  font-size: 32px !important;
+  font-weight: 500 !important;
+  font-size: 26px !important;
   line-height: 1 !important;
-  letter-spacing: -0.5px !important;
-  color: #8f9a5a !important;
+  letter-spacing: -0.3px !important;
+  color: #a3ad4f !important;
   margin: 0 !important;
-  text-align: center !important;
+  text-align: left !important;
 }
 
 /* Напис "Галерея — всі фотосесії" - ховаємо */
@@ -281,14 +280,10 @@ body { padding-bottom: 96px !important; }
   padding-bottom: 10px !important;
 }
 
-/* === ЗНАЧОК ПРОФІЛЮ - справа, рівний === */
+/* === ЗНАЧОК ПРОФІЛЮ - справа === */
 .profile-btn {
-  position: absolute !important;
-  right: 0 !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 50%;
   background: #fff;
@@ -300,13 +295,13 @@ body { padding-bottom: 96px !important; }
   justify-content: flex-start;
   overflow: hidden;
   text-decoration: none;
-  padding-top: 8px;
+  padding-top: 7px;
 }
 
 .profile-head {
   display: block;
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 2px solid #2b2b2b;
   flex-shrink: 0;
@@ -314,11 +309,11 @@ body { padding-bottom: 96px !important; }
 
 .profile-shoulders {
   display: block;
-  width: 24px;
-  height: 12px;
+  width: 22px;
+  height: 11px;
   border: 2px solid #2b2b2b;
   border-bottom: none;
-  border-radius: 24px 24px 0 0;
+  border-radius: 22px 22px 0 0;
   margin-top: 3px;
   flex-shrink: 0;
 }
@@ -471,19 +466,53 @@ body { padding-bottom: 96px !important; }
 .icon-analytics .b2 { height: 13px; }
 .icon-analytics .b3 { height: 19px; }
 
-/* --- Іконка НАЛАШТУВАННЯ --- */
-.gear-circle {
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-  border: 1.8px solid currentColor;
+/* --- Іконка НАЛАШТУВАННЯ - НОВА: повзунки як на iPhone, без шестерні --- */
+.icon-settings {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  padding: 2px 1px;
+}
+
+.slider-row {
+  position: relative;
+  width: 24px;
+  height: 7px;
   display: block;
 }
 
-.gear-dot {
+.slider-row::before {
+  content: "";
   position: absolute;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.8px;
   background: currentColor;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+
+.slider-row::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.8px solid currentColor;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+}
+
+.slider-row.s1::after { left: 2px; }
+.slider-row.s2::after { left: 11px; }
+.slider-row.s3::after { left: 16px; }
+
+/* Старі шестерні - ховаємо */
+.gear-circle,
+.gear-dot {
+  display: none !important;
 }
