@@ -7,8 +7,7 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all";
 
-// --- ФІКС 1: ховаємо верх через CSS, щоб admin-nav.js не перебив ---
-// Раніше ми ховали через style.display - а admin-nav.js малював навігацію ПІСЛЯ нас і вона знов з'являлась
+// --- Верхню навігацію в HTML вже прибрано, це страховка ---
 let hideStyle = document.getElementById("gallery-hide-top-style");
 if (!hideStyle) {
   hideStyle = document.createElement("style");
@@ -17,33 +16,58 @@ if (!hideStyle) {
   document.head.appendChild(hideStyle);
 }
 if (refreshBtn) refreshBtn.style.display = "none";
-const topNavEl = document.getElementById("admin-nav");
-if (topNavEl) topNavEl.style.display = "none";
 
-// Ховаємо блок "Всі серії + Оновити" - і зараз, і якщо він домалюється пізніше
-function hideAllSeriesBlock() {
-  if (refreshBtn) refreshBtn.style.display = "none";
-  document.querySelectorAll("h1, h2, h3").forEach((el) => {
-    if (el.textContent.trim() === "Всі серії") {
-      const wrap = el.closest("div");
-      if (wrap) wrap.style.display = "none";
-      else el.style.display = "none";
-    }
-  });
-}
-hideAllSeriesBlock();
-setTimeout(hideAllSeriesBlock, 500);
-setTimeout(hideAllSeriesBlock, 1500);
-
-// --- Прибираємо старі варіанти кнопки / дока, щоб не дублювались ---
-const oldAdd = document.getElementById("add-shoot-wrap");
-if (oldAdd) oldAdd.remove();
+// --- Прибираємо старі варіанти дока, щоб не дублювались ---
 const oldNav = document.getElementById("bottom-nav");
 if (oldNav) oldNav.remove();
 const oldDock = document.getElementById("bottom-dock");
 if (oldDock) oldDock.remove();
+const oldAdd = document.getElementById("add-shoot-wrap");
+if (oldAdd) oldAdd.remove();
 
-// --- НИЖНЯ ПАНЕЛЬ: створюємо ОДРАЗУ, не чекаємо Supabase ---
+[STRIPPED 95 bytes]
+function makeIcon(type) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", "22");
+  svg.setAttribute("height", "22");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.7");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.style.display = "block";
+
+  function el(tag, attrs) {
+    const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    svg.appendChild(n);
+    return n;
+  }
+
+  if (type === "home") {
+    el("path", { d: "M3 11.5 L12 3 L21 11.5" });
+    el("path", { d: "M5.5 10.5 V20 H18.5 V10.5" });
+  }
+  if (type === "gallery") {
+    el("rect", { x: "3", y: "4", width: "18", height: "16", rx: "2" });
+    el("circle", { cx: "9", cy: "10", r: "1.4" });
+    el("path", { d: "M21 16 L16.5 11.5 L7 19" });
+  }
+  if (type === "analytics") {
+    el("path", { d: "M6 20 V10" });
+    el("path", { d: "M11 20 V4" });
+    el("path", { d: "M16 20 V8" });
+    el("path", { d: "M21 20 V12" });
+  }
+  if (type === "settings") {
+    el("circle", { cx: "12", cy: "12", r: "3.2" });
+    el("path", { d: "M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5 5 L6.4 6.4 M17.6 17.6 L19 19 M19 5 L17.6 6.4 M6.4 17.6 L5 19" });
+  }
+  return svg;
+}
+
+// --- НИЖНЯ ПАНЕЛЬ: компактна ---
 const dock = document.createElement("div");
 dock.id = "bottom-dock";
 dock.style.position = "fixed";
@@ -60,13 +84,6 @@ bottomNav.id = "bottom-nav";
 bottomNav.style.display = "flex";
 bottomNav.style.justifyContent = "space-around";
 bottomNav.style.alignItems = "flex-start";
-
-const ICONS = {
-  home: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 L12 3 L21 11.5"/><path d="M5.5 10.5 V20 H18.5 V10.5"/></svg>',
-  gallery: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="M21 16 L16.5 11.5 L7 19"/></svg>',
-  analytics: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 20 V10"/><path d="M11 20 V4"/><path d="M16 20 V8"/><path d="M21 20 V12"/></svg>',
-  settings: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5 5 L6.4 6.4 M17.6 17.6 L19 19 M19 5 L17.6 6.4 M6.4 17.6 L5 19"/></svg>'
-};
 
 function makeNavItem(href, iconKey, label, active) {
   const a = document.createElement("a");
@@ -86,8 +103,8 @@ function makeNavItem(href, iconKey, label, active) {
   const labelEl = document.createElement("span");
   labelEl.textContent = label;
   const iconWrap = document.createElement("span");
-  iconWrap.innerHTML = ICONS[iconKey];
   iconWrap.style.display = "flex";
+  iconWrap.appendChild(makeIcon(iconKey));
   const underline = document.createElement("span");
   underline.style.display = "block";
   underline.style.width = "32px";
@@ -547,25 +564,15 @@ async function deletePhotoshoot(item) {
 
 if (refreshBtn) refreshBtn.addEventListener("click", loadPhotoshoots);
 
-// --- ФІКС 2: не чекаємо requireAdmin вічно ---
+// --- Старт: один виклик requireAdmin, без подвійного ---
 (async () => {
   try {
     let session = null;
     if (typeof requireAdmin === "function") {
-      session = await Promise.race([
-        requireAdmin(),
-        new Promise((resolve) => setTimeout(() => resolve(null), 5000))
-      ]);
-      // Якщо requireAdmin завис на 5 сек - все одно пробуємо завантажити, а не висимо на Завантаження...
-      if (session === null) {
-        // пробуємо ще раз без таймаута, але список вже покаже помилку, а не зависне
-        try { session = await requireAdmin(); } catch (e) { session = null; }
-      }
+      session = await requireAdmin();
     }
-    // Якщо сесії нема - requireAdmin сам мав кинути на логін, але щоб не висіло Завантаження - показуємо
     if (!list) return;
     if (session) await loadPhotoshoots();
-    else if (list.textContent === "Завантаження…") list.textContent = "Не вдалося перевірити вхід. Онови сторінку або зайди заново.";
   } catch (err) {
     if (list) list.textContent = "Помилка: " + (err.message || err);
   }
