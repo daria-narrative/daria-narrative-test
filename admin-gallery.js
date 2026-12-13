@@ -7,33 +7,50 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all";
 
-// --- Прибираємо зверху Всі серії + Оновити ---
+// --- ФІКС 1: ховаємо верх через CSS, щоб admin-nav.js не перебив ---
+// Раніше ми ховали через style.display - а admin-nav.js малював навігацію ПІСЛЯ нас і вона знов з'являлась
+let hideStyle = document.getElementById("gallery-hide-top-style");
+if (!hideStyle) {
+  hideStyle = document.createElement("style");
+  hideStyle.id = "gallery-hide-top-style";
+  hideStyle.textContent = "#admin-nav, .admin-nav, nav.admin-nav { display: none !important; }";
+  document.head.appendChild(hideStyle);
+}
 if (refreshBtn) refreshBtn.style.display = "none";
-document.querySelectorAll("h1, h2, h3").forEach((el) => {
-  if (el.textContent.trim() === "Всі серії") {
-    const wrap = el.closest("div");
-    if (wrap && refreshBtn && wrap.contains(refreshBtn)) wrap.style.display = "none";
-    else el.style.display = "none";
-  }
-});
+const topNavEl = document.getElementById("admin-nav");
+if (topNavEl) topNavEl.style.display = "none";
 
-// --- Прибираємо верхню навігацію ---
-const topNav = document.getElementById("admin-nav");
-if (topNav) topNav.style.display = "none";
+// Ховаємо блок "Всі серії + Оновити" - і зараз, і якщо він домалюється пізніше
+function hideAllSeriesBlock() {
+  if (refreshBtn) refreshBtn.style.display = "none";
+  document.querySelectorAll("h1, h2, h3").forEach((el) => {
+    if (el.textContent.trim() === "Всі серії") {
+      const wrap = el.closest("div");
+      if (wrap) wrap.style.display = "none";
+      else el.style.display = "none";
+    }
+  });
+}
+hideAllSeriesBlock();
+setTimeout(hideAllSeriesBlock, 500);
+setTimeout(hideAllSeriesBlock, 1500);
 
 // --- Прибираємо старі варіанти кнопки / дока, щоб не дублювались ---
-document.getElementById("add-shoot-wrap")?.remove();
-document.getElementById("bottom-nav")?.remove();
-document.getElementById("bottom-dock")?.remove();
+const oldAdd = document.getElementById("add-shoot-wrap");
+if (oldAdd) oldAdd.remove();
+const oldNav = document.getElementById("bottom-nav");
+if (oldNav) oldNav.remove();
+const oldDock = document.getElementById("bottom-dock");
+if (oldDock) oldDock.remove();
 
-// --- НИЖНЯ ПАНЕЛЬ: компактна, красива, нормального розміру ---
+// --- НИЖНЯ ПАНЕЛЬ: створюємо ОДРАЗУ, не чекаємо Supabase ---
 const dock = document.createElement("div");
 dock.id = "bottom-dock";
 dock.style.position = "fixed";
 dock.style.left = "0";
 dock.style.right = "0";
 dock.style.bottom = "0";
-dock.style.zIndex = "100";
+dock.style.zIndex = "999";
 dock.style.background = "#fff";
 dock.style.borderTop = "1px solid #e6e1d6";
 dock.style.padding = "6px 12px calc(6px + env(safe-area-inset-bottom))";
@@ -45,10 +62,10 @@ bottomNav.style.justifyContent = "space-around";
 bottomNav.style.alignItems = "flex-start";
 
 const ICONS = {
-  home: [STRIPPED 227 bytes],
-  gallery: [STRIPPED 272 bytes],
-  analytics: [STRIPPED 217 bytes],
-  settings: [STRIPPED 320 bytes]
+  home: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 L12 3 L21 11.5"/><path d="M5.5 10.5 V20 H18.5 V10.5"/></svg>',
+  gallery: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="M21 16 L16.5 11.5 L7 19"/></svg>',
+  analytics: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 20 V10"/><path d="M11 20 V4"/><path d="M16 20 V8"/><path d="M21 20 V12"/></svg>',
+  settings: '[STRIPPED 11 bytes]"22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5 5 L6.4 6.4 M17.6 17.6 L19 19 M19 5 L17.6 6.4 M6.4 17.6 L5 19"/></svg>'
 };
 
 function makeNavItem(href, iconKey, label, active) {
@@ -71,7 +88,6 @@ function makeNavItem(href, iconKey, label, active) {
   const iconWrap = document.createElement("span");
   iconWrap.innerHTML = ICONS[iconKey];
   iconWrap.style.display = "flex";
-  // Маленька акуратна рисочка тільки під активною, по центру
   const underline = document.createElement("span");
   underline.style.display = "block";
   underline.style.width = "32px";
@@ -92,7 +108,6 @@ bottomNav.append(
 
 dock.appendChild(bottomNav);
 document.body.appendChild(dock);
-// Компактна панель — достатньо 76px знизу, щоб остання зйомка не ховалась
 document.body.style.paddingBottom = "76px";
 
 // --- ВЕРХ: Ваші зйомки — біла картка ---
@@ -135,7 +150,6 @@ gallerySub.style.marginTop = "5px";
 
 leftCol.append(galleryTitle, gallerySub);
 
-// Кнопка + Додати — маленька зелена пігулка справа
 const addBtn = document.createElement("a");
 addBtn.href = "admin-upload.html";
 addBtn.textContent = "+  Додати";
@@ -200,7 +214,6 @@ if (!filterBar) {
 
   filterBar.append(filterLabel, filterSelect);
 }
-// ФІКС: фільтр завжди одразу після картки, навіть якщо картка перестворилась
 if (list && list.parentNode && filterBar) {
   list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
 }
@@ -310,24 +323,27 @@ async function loadPhotoshoots() {
     const ok = confirm("У тебе є незбережені зміни порядку. Завантажити заново і втратити їх?");
     if (!ok) return;
   }
-
+  if (!list) return;
   list.textContent = "Завантаження…";
-  const { data, error } = await supabaseClient
-    .from(TABLE)
-    .select("*")
-    .order("category", { ascending: true })
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await supabaseClient
+      .from(TABLE)
+      .select("*")
+      .order("category", { ascending: true })
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    list.textContent = "Не вдалося завантажити: " + error.message;
-    return;
+    if (error) {
+      list.textContent = "Не вдалося завантажити: " + error.message;
+      return;
+    }
+    items = data || [];
+    hasUnsavedOrder = false;
+    showSaveBar("hide");
+    renderList();
+  } catch (err) {
+    list.textContent = "Не вдалося завантажити: " + (err.message || err);
   }
-
-  items = data || [];
-  hasUnsavedOrder = false;
-  showSaveBar("hide");
-  renderList();
 }
 
 function renderCategory(title, categoryItems) {
@@ -402,6 +418,7 @@ function renderCategory(title, categoryItems) {
 }
 
 function renderList() {
+  if (!list) return;
   list.innerHTML = "";
   if (!items || items.length === 0) {
     list.textContent = "Поки що немає фотосесій.";
@@ -492,6 +509,7 @@ async function saveOrder() {
 async function cancelOrder() {
   hasUnsavedOrder = false;
   showSaveBar("hide");
+  if (!list) return;
   list.textContent = "Завантаження…";
   const { data, error } = await supabaseClient
     .from(TABLE)
@@ -529,7 +547,26 @@ async function deletePhotoshoot(item) {
 
 if (refreshBtn) refreshBtn.addEventListener("click", loadPhotoshoots);
 
+// --- ФІКС 2: не чекаємо requireAdmin вічно ---
 (async () => {
-  const session = await requireAdmin();
-  if (session) await loadPhotoshoots();
+  try {
+    let session = null;
+    if (typeof requireAdmin === "function") {
+      session = await Promise.race([
+        requireAdmin(),
+        new Promise((resolve) => setTimeout(() => resolve(null), 5000))
+      ]);
+      // Якщо requireAdmin завис на 5 сек - все одно пробуємо завантажити, а не висимо на Завантаження...
+      if (session === null) {
+        // пробуємо ще раз без таймаута, але список вже покаже помилку, а не зависне
+        try { session = await requireAdmin(); } catch (e) { session = null; }
+      }
+    }
+    // Якщо сесії нема - requireAdmin сам мав кинути на логін, але щоб не висіло Завантаження - показуємо
+    if (!list) return;
+    if (session) await loadPhotoshoots();
+    else if (list.textContent === "Завантаження…") list.textContent = "Не вдалося перевірити вхід. Онови сторінку або зайди заново.";
+  } catch (err) {
+    if (list) list.textContent = "Помилка: " + (err.message || err);
+  }
 })();
