@@ -7,7 +7,22 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all"; // all | lovestory | individual
 
-// --- Фільтр: випадаючий список Категорія ---
+// --- Прибираємо зверху Всі серії + Оновити, вони не потрібні ---
+if (refreshBtn) {
+  refreshBtn.style.display = "none";
+}
+document.querySelectorAll("h1, h2, h3").forEach((el) => {
+  if (el.textContent.trim() === "Всі серії") {
+    const wrap = el.closest("div");
+    if (wrap && refreshBtn && wrap.contains(refreshBtn)) {
+      wrap.style.display = "none";
+    } else {
+      el.style.display = "none";
+    }
+  }
+});
+
+// --- Фільтр: випадаючий список ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
@@ -18,7 +33,7 @@ if (!filterBar) {
   filterBar.style.margin = "12px 0";
 
   const filterLabel = document.createElement("label");
-  filterLabel.textContent = "Категорія";
+  filterLabel.textContent = "Оберіть категорію зйомки";
   filterLabel.htmlFor = "category-filter";
   filterLabel.style.fontSize = "13px";
   filterLabel.style.opacity = "0.7";
@@ -383,7 +398,7 @@ async function deletePhotoshoot(item) {
   }
 }
 
-refreshBtn.addEventListener("click", loadPhotoshoots);
+if (refreshBtn) refreshBtn.addEventListener("click", loadPhotoshoots);
 
 (async () => {
   const session = await requireAdmin();
