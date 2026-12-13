@@ -26,7 +26,6 @@ let removedGalleryUrls = [];
 let hasUnsavedPhotoOrder = false;
 let originalPhotoOrder = [];
 
-// Плашка порядку фото: жовта — незбережено, зелена — успішно збережено
 let orderBar = document.getElementById("photo-order-bar");
 if (!orderBar) {
   orderBar = document.createElement("div");
@@ -64,7 +63,6 @@ if (!orderBar) {
 
   orderBtns.append(saveOrderBtn, cancelOrderBtn);
   orderBar.append(orderText, orderBtns);
-
   if (galleryPreview && galleryPreview.parentNode) {
     galleryPreview.parentNode.insertBefore(orderBar, galleryPreview);
   }
@@ -112,9 +110,18 @@ async function uploadFile(file) {
   return { path, url: data.publicUrl };
 }
 
-// Міняє фото місцями ТІЛЬКИ на екрані, в базу не пише
-function movePhoto(index, step) {
-  const target = index + step;
+// Скільки колонок зараз на екрані: як на сайті — 2 на телефоні, 3 на компʼютері
+function getColumns() {
+  return window.innerWidth <= 600 ? 2 : 3;
+}
+
+function movePhoto(index, direction) {
+  const cols = getColumns();
+  let target = index;
+  if (direction === "left") target = index - 1;
+  if (direction === "right") target = index + 1;
+  if (direction === "up") target = index - cols;
+  if (direction === "down") target = index + cols;
   if (target < 0 || target >= existingGalleryUrls.length) return;
   const tmp = existingGalleryUrls[index];
   existingGalleryUrls[index] = existingGalleryUrls[target];
@@ -124,7 +131,6 @@ function movePhoto(index, step) {
   renderPreview();
 }
 
-// Зберігає тільки порядок фото в базу
 async function savePhotoOrder() {
   if (!editId) return;
   if (!hasUnsavedPhotoOrder) return;
@@ -158,39 +164,39 @@ function renderPreview() {
   if (coverUrl) { const img = document.createElement("img"); img.src = coverUrl; img.alt = "Обкладинка"; coverPreview.appendChild(img); coverPreview.classList.remove("hidden"); }
   existingGalleryUrls.forEach((url, index) => {
     const card = document.createElement("div"); card.className = "preview-card";
-    const img = document.createElement("img"); img.src = url;
+    const img = document.createElement("img"); img.src = url; img.alt = `Фото ${index + 1}`;
     const num = document.createElement("span");
+    num.className = "preview-num";
     num.textContent = `${index + 1}`;
-    num.style.position = "absolute";
-    num.style.top = "6px";
-    num.style.left = "6px";
-    num.style.background = "rgba(0,0,0,0.6)";
-    num.style.color = "#fff";
-    num.style.padding = "2px 8px";
-    num.style.borderRadius = "10px";
-    num.style.fontSize = "12px";
-    card.style.position = "relative";
 
-    // Кнопки порядку фото
+    // 4 кнопки: вліво, вгору, вниз, вправо
     const controls = document.createElement("div");
-    controls.style.display = "flex";
-    controls.style.gap = "4px";
-    controls.style.marginTop = "6px";
+    controls.className = "preview-controls";
+
+    const leftBtn = document.createElement("button");
+    leftBtn.type = "button"; leftBtn.className = "btn-outline"; leftBtn.textContent = "←"; leftBtn.title = "Вліво";
+    leftBtn.disabled = index === 0;
+    leftBtn.addEventListener("click", () => movePhoto(index, "left"));
 
     const upBtn = document.createElement("button");
-    upBtn.type = "button"; upBtn.className = "btn-outline"; upBtn.textContent = "↑"; upBtn.title = "Вгору";
-    upBtn.disabled = index === 0;
-    upBtn.addEventListener("click", () => movePhoto(index, -1));
+    upBtn.type = "button"; upBtn.className = "btn-outline"; upBtn.textContent = "↑"; upBtn.title = "Вгору — на один ряд";
+    upBtn.disabled = index - getColumns() < 0;
+    upBtn.addEventListener("click", () => movePhoto(index, "up"));
 
     const downBtn = document.createElement("button");
-    downBtn.type = "button"; downBtn.className = "btn-outline"; downBtn.textContent = "↓"; downBtn.title = "Вниз";
-    downBtn.disabled = index === existingGalleryUrls.length - 1;
-    downBtn.addEventListener("click", () => movePhoto(index, 1));
+    downBtn.type = "button"; downBtn.className = "btn-outline"; downBtn.textContent = "↓"; downBtn.title = "Вниз — на один ряд";
+    downBtn.disabled = index + getColumns() >= existingGalleryUrls.length;
+    downBtn.addEventListener("click", () => movePhoto(index, "down"));
 
-    controls.append(upBtn, downBtn);
+    const rightBtn = document.createElement("button");
+    rightBtn.type = "button"; rightBtn.className = "btn-outline"; rightBtn.textContent = "→"; rightBtn.title = "Вправо";
+    rightBtn.disabled = index === existingGalleryUrls.length - 1;
+    rightBtn.addEventListener("click", () => movePhoto(index, "right"));
+
+    controls.append(leftBtn, upBtn, downBtn, rightBtn);
 
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "remove-photo-btn"; btn.textContent = "×";
-    btn.addEventListener("click", () => { removedGalleryUrls.push(url); existingGalleryUrls = existingGalleryUrls.filter((u) => u !== url); hasUnsavedPhotoOrder = true; showOrderBar("unsaved"); renderPreview(); });
+    btn.addEventListener("click", () => { removedGalleryUrls.push(url); existingGalleryUrls = existingGalleryUrls.filter((u) => u !== url); renderPreview(); });
     card.append(img, num, btn, controls); galleryPreview.appendChild(card);
   });
   newGalleryFiles.forEach((file, index) => {
@@ -236,7 +242,6 @@ form.addEventListener("submit", async (e) => {
     else { ({ error } = await supabaseClient.from(TABLE).insert(payload)); }
     if (error) throw error;
     showStatus(editId ? "Зміни збережено!" : "Фотосесію збережено!", "success");
-    // Після основного збереження порядок вже збережено — ховаємо плашку порядку
     hasUnsavedPhotoOrder = false;
     originalPhotoOrder = [...finalGallery];
     showOrderBar("hide");
