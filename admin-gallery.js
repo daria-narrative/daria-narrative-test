@@ -5,6 +5,93 @@ const refreshBtn = document.getElementById("refresh-btn");
 
 let items = [];
 let hasUnsavedOrder = false;
+let currentFilter = "all"; // all | lovestory | individual
+
+// --- Кнопки перегляду сайту зверху ---
+let previewBar = document.getElementById("preview-site-bar");
+if (!previewBar) {
+  previewBar = document.createElement("div");
+  previewBar.id = "preview-site-bar";
+  previewBar.style.display = "flex";
+  previewBar.style.gap = "8px";
+  previewBar.style.flexWrap = "wrap";
+  previewBar.style.margin = "12px 0";
+
+  const lovestoryLink = document.createElement("a");
+  lovestoryLink.href = "lovestory.html";
+  lovestoryLink.target = "_blank";
+  lovestoryLink.rel = "noopener";
+  lovestoryLink.textContent = "Дивитись Love Story на сайті ↗";
+  lovestoryLink.className = "btn-outline";
+
+  const individualLink = document.createElement("a");
+  individualLink.href = "individual.html";
+  individualLink.target = "_blank";
+  individualLink.rel = "noopener";
+  individualLink.textContent = "Дивитись Індивідуальні на сайті ↗";
+  individualLink.className = "btn-outline";
+
+  previewBar.append(lovestoryLink, individualLink);
+  if (list && list.parentNode) {
+    list.parentNode.insertBefore(previewBar, list);
+  }
+}
+
+// --- Фільтр: Всі / Love Story / Індивідуальні ---
+let filterBar = document.getElementById("filter-bar");
+if (!filterBar) {
+  filterBar = document.createElement("div");
+  filterBar.id = "filter-bar";
+  filterBar.style.display = "flex";
+  filterBar.style.gap = "8px";
+  filterBar.style.flexWrap = "wrap";
+  filterBar.style.margin = "12px 0";
+
+  const makeFilterBtn = (filter, label) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = label;
+    btn.dataset.filter = filter;
+    btn.className = "btn-outline";
+    const active = filter === currentFilter;
+    btn.style.fontWeight = active ? "700" : "400";
+    btn.style.background = active ? "#8f9a5a" : "";
+    btn.style.color = active ? "#fff" : "";
+    btn.style.borderColor = active ? "#8f9a5a" : "";
+    btn.addEventListener("click", () => setFilter(filter));
+    return btn;
+  };
+
+  filterBar.append(
+    makeFilterBtn("all", "Всі серії"),
+    makeFilterBtn("lovestory", "Love Story"),
+    makeFilterBtn("individual", "Індивідуальні")
+  );
+
+  if (list && list.parentNode) {
+    list.parentNode.insertBefore(filterBar, list);
+  }
+}
+
+function setFilter(filter) {
+  if (hasUnsavedOrder) {
+    const ok = confirm("У тебе є незбережені зміни порядку. Перейти до іншого фільтру і втратити їх?");
+    if (!ok) return;
+    hasUnsavedOrder = false;
+    showSaveBar("hide");
+  }
+  currentFilter = filter;
+  if (filterBar) {
+    filterBar.querySelectorAll("button").forEach((btn) => {
+      const active = btn.dataset.filter === currentFilter;
+      btn.style.fontWeight = active ? "700" : "400";
+      btn.style.background = active ? "#8f9a5a" : "";
+      btn.style.color = active ? "#fff" : "";
+      btn.style.borderColor = active ? "#8f9a5a" : "";
+    });
+  }
+  loadPhotoshoots();
+}
 
 // Плашка зверху: жовта — є незбережені зміни, зелена — успішно збережено
 let saveBar = document.getElementById("save-order-bar");
@@ -65,7 +152,7 @@ function showSaveBar(mode) {
     saveBar.style.display = "flex";
     saveBar.style.background = "#e6f4ea";
     saveBar.style.border = "1px solid #a8d5a2";
-    if (textEl) textEl.textContent = "Порядок успішно збережено ✅ На сайті тепер такий самий порядок.";
+    if (textEl) textEl.textContent = "Порядок успішно збережено ✅ На сайті тепер такий самий порядок. Натисни Дивитись на сайті, щоб перевірити.";
     if (btnsEl) btnsEl.style.display = "none";
   } else if (mode === "error") {
     saveBar.style.display = "flex";
@@ -99,6 +186,7 @@ async function loadPhotoshoots() {
   const { data, error } = await supabaseClient
     .from(TABLE)
     .select("*")
+    .order("category", { ascending: true })
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
 
@@ -113,14 +201,32 @@ async function loadPhotoshoots() {
   renderList();
 }
 
-function renderList() {
-  list.innerHTML = "";
-  if (!items || items.length === 0) {
-    list.textContent = "Поки що немає фотосесій.";
-    return;
-  }
+function renderCategory(title, categoryItems, pageUrl) {
+  if (!categoryItems.length) return;
 
-  items.forEach((item, index) => {
+  const headingRow = document.createElement("div");
+  headingRow.style.display = "flex";
+  headingRow.style.justifyContent = "space-between";
+  headingRow.style.alignItems = "center";
+  headingRow.style.gap = "12px";
+  headingRow.style.margin = "24px 0 8px";
+
+  const heading = document.createElement("h3");
+  heading.textContent = `${title} (${categoryItems.length})`;
+  heading.style.margin = "0";
+
+  const viewLink = document.createElement("a");
+  viewLink.href = pageUrl;
+  viewLink.target = "_blank";
+  viewLink.rel = "noopener";
+  viewLink.textContent = "Дивитись на сайті ↗";
+  viewLink.className = "btn-outline";
+
+  headingRow.append(heading, viewLink);
+  list.appendChild(headingRow);
+
+  categoryItems.forEach((item, index) => {
+    const globalIndex = items.indexOf(item);
     const row = document.createElement("div");
     row.className = "item";
     const left = document.createElement("div");
@@ -144,50 +250,90 @@ function renderList() {
     actions.className = "item-actions";
 
     // Кнопки порядку — ТІЛЬКИ на екрані, в базу не пишуть, треба Зберегти
+    // Рухають тільки всередині своєї категорії
     const upBtn = document.createElement("button");
     upBtn.type = "button";
     upBtn.className = "btn-outline";
     upBtn.textContent = "↑";
-    upBtn.title = "Вгору — тільки на екрані, треба натиснути Зберегти";
+    upBtn.title = "Вгору — тільки в цій категорії, треба натиснути Зберегти";
     upBtn.disabled = index === 0;
-    upBtn.addEventListener("click", () => movePhotoshoot(index, -1));
+    upBtn.addEventListener("click", () => movePhotoshoot(globalIndex, -1, item.category));
 
     const downBtn = document.createElement("button");
     downBtn.type = "button";
     downBtn.className = "btn-outline";
     downBtn.textContent = "↓";
-    downBtn.title = "Вниз — тільки на екрані, треба натиснути Зберегти";
-    downBtn.disabled = index === items.length - 1;
-    downBtn.addEventListener("click", () => movePhotoshoot(index, 1));
+    downBtn.title = "Вниз — тільки в цій категорії, треба натиснути Зберегти";
+    downBtn.disabled = index === categoryItems.length - 1;
+    downBtn.addEventListener("click", () => movePhotoshoot(globalIndex, 1, item.category));
 
     const editLink = document.createElement("a");
     editLink.href = `admin-upload.html?id=${item.id}`;
     editLink.className = "btn-outline";
     editLink.textContent = "Редагувати";
+
+    const previewLink = document.createElement("a");
+    previewLink.href = `series.html?id=${item.id}`;
+    previewLink.target = "_blank";
+    previewLink.rel = "noopener";
+    previewLink.className = "btn-outline";
+    previewLink.textContent = "Перегляд";
+
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "btn-danger";
     deleteBtn.textContent = "Видалити";
     deleteBtn.addEventListener("click", () => deletePhotoshoot(item));
-    actions.append(upBtn, downBtn, editLink, deleteBtn);
+    actions.append(upBtn, downBtn, editLink, previewLink, deleteBtn);
     row.append(left, actions);
     list.appendChild(row);
   });
 }
 
-// ТЕПЕР: міняє тільки локально, в масиві, НЕ в базі
-function movePhotoshoot(index, step) {
-  const target = index + step;
-  if (target < 0 || target >= items.length) return;
-  const tmp = items[index];
-  items[index] = items[target];
-  items[target] = tmp;
+function renderList() {
+  list.innerHTML = "";
+  if (!items || items.length === 0) {
+    list.textContent = "Поки що немає фотосесій.";
+    return;
+  }
+
+  const lovestoryItems = items.filter((i) => i.category === "lovestory");
+  const individualItems = items.filter((i) => i.category !== "lovestory");
+
+  if (currentFilter === "all") {
+    renderCategory("Love Story", lovestoryItems, "lovestory.html");
+    renderCategory("Індивідуальні", individualItems, "individual.html");
+  } else if (currentFilter === "lovestory") {
+    if (!lovestoryItems.length) list.textContent = "Поки що немає Love Story.";
+    else renderCategory("Love Story", lovestoryItems, "lovestory.html");
+  } else if (currentFilter === "individual") {
+    if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
+    else renderCategory("Індивідуальні", individualItems, "individual.html");
+  }
+}
+
+// ТЕПЕР: міняє тільки локально, в масиві, НЕ в базі, і тільки всередині категорії
+function movePhotoshoot(globalIndex, step, category) {
+  const sameCategory = items.filter((i) => (i.category || "lovestory") === (category || "lovestory"));
+  const posInCategory = sameCategory.indexOf(items[globalIndex]);
+  const targetPos = posInCategory + step;
+  if (targetPos < 0 || targetPos >= sameCategory.length) return;
+
+  const current = sameCategory[posInCategory];
+  const neighbour = sameCategory[targetPos];
+  const currentGlobal = items.indexOf(current);
+  const neighbourGlobal = items.indexOf(neighbour);
+
+  const tmp = items[currentGlobal];
+  items[currentGlobal] = items[neighbourGlobal];
+  items[neighbourGlobal] = tmp;
+
   hasUnsavedOrder = true;
   showSaveBar("unsaved");
   renderList();
 }
 
-// ТІЛЬКИ ТУТ пишемо в базу — після кнопки Зберегти
+// ТІЛЬКИ ТУТ пишемо в базу — після кнопки Зберегти, окремо по категоріях
 async function saveOrder() {
   if (!hasUnsavedOrder) return;
 
@@ -198,12 +344,22 @@ async function saveOrder() {
   }
 
   try {
-    for (let i = 0; i < items.length; i++) {
-      const { error } = await supabaseClient
-        .from(TABLE)
-        .update({ sort_order: i + 1 })
-        .eq("id", items[i].id);
-      if (error) throw error;
+    const byCategory = {};
+    items.forEach((item) => {
+      const cat = item.category || "lovestory";
+      if (!byCategory[cat]) byCategory[cat] = [];
+      byCategory[cat].push(item);
+    });
+
+    for (const cat of Object.keys(byCategory)) {
+      const arr = byCategory[cat];
+      for (let i = 0; i < arr.length; i++) {
+        const { error } = await supabaseClient
+          .from(TABLE)
+          .update({ sort_order: i + 1 })
+          .eq("id", arr[i].id);
+        if (error) throw error;
+      }
     }
 
     hasUnsavedOrder = false;
@@ -232,6 +388,7 @@ async function cancelOrder() {
   const { data, error } = await supabaseClient
     .from(TABLE)
     .select("*")
+    .order("category", { ascending: true })
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: false });
   if (error) {
