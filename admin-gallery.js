@@ -7,7 +7,7 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all"; // all | lovestory | individual
 
-// --- Прибираємо зверху Всі серії + Оновити, вони не потрібні ---
+// --- Прибираємо зверху Всі серії + Оновити ---
 if (refreshBtn) {
   refreshBtn.style.display = "none";
 }
@@ -22,88 +22,90 @@ document.querySelectorAll("h1, h2, h3").forEach((el) => {
   }
 });
 
-// --- Прибираємо верхню навігацію, ставимо нижню ---
+// --- Прибираємо верхню навігацію ---
 const topNav = document.getElementById("admin-nav");
 if (topNav) topNav.style.display = "none";
 
-// Нижня панель — як в додатках
-let bottomNav = document.getElementById("bottom-nav");
-if (!bottomNav) {
-  bottomNav = document.createElement("div");
-  bottomNav.id = "bottom-nav";
-  bottomNav.style.position = "fixed";
-  bottomNav.style.left = "0";
-  bottomNav.style.right = "0";
-  bottomNav.style.bottom = "0";
-  bottomNav.style.zIndex = "100";
-  bottomNav.style.display = "flex";
-  bottomNav.style.justifyContent = "space-around";
-  bottomNav.style.alignItems = "center";
-  bottomNav.style.background = "#fff";
-  bottomNav.style.borderTop = "1px solid #e5e0d5";
-  bottomNav.style.padding = "10px 0 calc(10px + env(safe-area-inset-bottom))";
-  bottomNav.style.boxShadow = "0 -2px 12px rgba(0,0,0,0.06)";
+// --- ФІКС: прибираємо стару кнопку з емодзі-версії, щоб не дублювалась ---
+document.getElementById("add-shoot-wrap")?.remove();
+document.getElementById("bottom-nav")?.remove();
+document.getElementById("bottom-dock")?.remove();
 
-  const makeNavItem = (href, icon, label, active) => {
-    const a = document.createElement("a");
-    a.href = href;
-    a.style.display = "flex";
-    a.style.flexDirection = "column";
-    a.style.alignItems = "center";
-    a.style.gap = "4px";
-    a.style.textDecoration = "none";
-    a.style.fontSize = "13px";
-    a.style.color = active ? "#8f9a5a" : "#3a3a3a";
-    a.style.fontWeight = active ? "700" : "400";
-    a.style.flex = "1";
-    const iconEl = document.createElement("span");
-    iconEl.textContent = icon;
-    iconEl.style.fontSize = "22px";
-    const labelEl = document.createElement("span");
-    labelEl.textContent = label;
-    a.append(iconEl, labelEl);
-    return a;
-  };
+// --- Нижній док: кнопка + навігація, як в макеті ---
+const dock = document.createElement("div");
+dock.id = "bottom-dock";
+dock.style.position = "fixed";
+dock.style.left = "0";
+dock.style.right = "0";
+dock.style.bottom = "0";
+dock.style.zIndex = "100";
+dock.style.background = "#fff";
+dock.style.padding = "12px 16px calc(10px + env(safe-area-inset-bottom))";
+dock.style.boxShadow = "0 -2px 12px rgba(0,0,0,0.06)";
 
-  bottomNav.append(
-    makeNavItem("admin.html", "🏠", "Панель", false),
-    makeNavItem("admin-gallery.html", "🖼️", "Галерея", true),
-    makeNavItem("admin-analytics.html", "📊", "Аналітика", false),
-    makeNavItem("admin-settings.html", "⚙️", "Налаштування", false)
-  );
+// Кнопка + Додати нову зйомку — зелена пігулка, закріплена над панеллю
+const addBtn = document.createElement("a");
+addBtn.href = "admin-upload.html";
+addBtn.textContent = "+  Додати нову зйомку";
+addBtn.style.display = "block";
+addBtn.style.textAlign = "center";
+addBtn.style.textDecoration = "none";
+addBtn.style.background = "#8f9a5a";
+addBtn.style.color = "#fff";
+addBtn.style.fontSize = "17px";
+addBtn.style.fontWeight = "700";
+addBtn.style.padding = "14px 16px";
+addBtn.style.borderRadius = "999px";
+addBtn.style.marginBottom = "12px";
 
-  document.body.appendChild(bottomNav);
-  // Щоб нижня панель не перекривала список
-  document.body.style.paddingBottom = "90px";
+// Нижня панель — тонкі контурні іконки
+const bottomNav = document.createElement("div");
+bottomNav.id = "bottom-nav";
+bottomNav.style.display = "flex";
+bottomNav.style.justifyContent = "space-around";
+bottomNav.style.alignItems = "flex-start";
+bottomNav.style.borderTop = "1px solid #eee";
+bottomNav.style.paddingTop = "10px";
+
+const ICONS = {
+  home: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 L12 3 L21 11.5"/><path d="M5.5 10.5 V20 H18.5 V10.5"/></svg>',
+  gallery: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="M21 16 L16.5 11.5 L7 19"/></svg>',
+  analytics: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 20 V10"/><path d="M11 20 V4"/><path d="M16 20 V8"/><path d="M21 20 V12"/></svg>',
+  settings: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5 5 L6.4 6.4 M17.6 17.6 L19 19 M19 5 L17.6 6.4 M6.4 17.6 L5 19"/></svg>'
+};
+
+function makeNavItem(href, iconKey, label, active) {
+  const a = document.createElement("a");
+  a.href = href;
+  a.style.display = "flex";
+  a.style.flexDirection = "column";
+  a.style.alignItems = "center";
+  a.style.gap = "5px";
+  a.style.textDecoration = "none";
+  a.style.flex = "1";
+  a.style.color = active ? "#8f9a5a" : "#555";
+  a.style.fontSize = "13px";
+  a.style.fontWeight = active ? "600" : "400";
+  a.style.paddingBottom = "6px";
+  // Рисочка під активною вкладкою, як в макеті
+  a.style.borderBottom = active ? "3px solid #8f9a5a" : "3px solid transparent";
+  a.innerHTML = ICONS[iconKey] + "<span>" + label + "</span>";
+  return a;
 }
 
-// Кнопка + Додати нову зйомку — внизу галереї, над нижньою панеллю
-let addBtnWrap = document.getElementById("add-shoot-wrap");
-if (!addBtnWrap) {
-  addBtnWrap = document.createElement("div");
-  addBtnWrap.id = "add-shoot-wrap";
-  addBtnWrap.style.margin = "24px 0 8px";
+bottomNav.append(
+  makeNavItem("admin.html", "home", "Панель", false),
+  makeNavItem("admin-gallery.html", "gallery", "Галерея", true),
+  makeNavItem("admin-analytics.html", "analytics", "Аналітика", false),
+  makeNavItem("admin-settings.html", "settings", "Налаштування", false)
+);
 
-  const addBtn = document.createElement("a");
-  addBtn.href = "admin-upload.html";
-  addBtn.textContent = "+ Додати нову зйомку";
-  addBtn.style.display = "block";
-  addBtn.style.textAlign = "center";
-  addBtn.style.textDecoration = "none";
-  addBtn.style.background = "#8f9a5a";
-  addBtn.style.color = "#fff";
-  addBtn.style.fontSize = "18px";
-  addBtn.style.fontWeight = "700";
-  addBtn.style.padding = "16px";
-  addBtn.style.borderRadius = "12px";
+dock.append(addBtn, bottomNav);
+document.body.appendChild(dock);
+// ФІКС: було 90px — мало, остання зйомка ховалась під доком. Тепер 140px.
+document.body.style.paddingBottom = "140px";
 
-  addBtnWrap.appendChild(addBtn);
-  if (list && list.parentNode) {
-    list.parentNode.insertBefore(addBtnWrap, list.nextSibling);
-  }
-}
-
-// Новий верх — Мої зйомки, щоб не було пустої білої плями
+// --- Верх: Мої зйомки ---
 let galleryTop = document.getElementById("gallery-top");
 if (!galleryTop) {
   galleryTop = document.createElement("div");
@@ -146,7 +148,6 @@ if (!filterBar) {
   filterLabel.style.fontSize = "15px";
   filterLabel.style.fontWeight = "600";
   filterLabel.style.color = "#2b2b2b";
-  filterLabel.style.opacity = "1";
 
   const filterSelect = document.createElement("select");
   filterSelect.id = "category-filter";
@@ -202,7 +203,7 @@ function setFilter(filter) {
   loadPhotoshoots();
 }
 
-// Плашка зверху: жовта — є незбережені зміни, зелена — успішно збережено
+// Плашка: жовта — незбережені зміни, зелена — успішно збережено
 let saveBar = document.getElementById("save-order-bar");
 if (!saveBar) {
   saveBar = document.createElement("div");
@@ -401,12 +402,7 @@ function renderList() {
     if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
     else renderCategory("Індивідуальні", individualItems);
   }
-
-  // Кнопка + Додати завжди внизу списку, навіть після перерендеру
-  const addWrap = document.getElementById("add-shoot-wrap");
-  if (addWrap && list && list.parentNode) {
-    list.parentNode.insertBefore(addWrap, list.nextSibling);
-  }
+  // ФІКС: прибрано переставляння кнопки в renderList() — кнопка тепер в фіксованому доку і не стрибає
 }
 
 function movePhotoshoot(globalIndex, step, category) {
