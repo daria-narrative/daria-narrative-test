@@ -9,8 +9,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
   <script src="admin-supabase.js" defer></script>
   <script src="admin-auth.js" defer></script>
-  <script src="admin-nav.js" defer></script>
-  <script src="admin-gallery.js" defer></script>
+  <script src="admin-gallery.js?v=5" defer></script>
 </head>
 <body>
   <main class="container">
@@ -20,12 +19,8 @@
         <p class="subtitle">Галерея — всі фотосесії</p>
       </div>
     </header>
-    <nav id="admin-nav"></nav>
+
     <section class="card">
-      <div class="section-heading">
-        <h2>Всі серії</h2>
-        <button type="button" id="refresh-btn" class="btn-outline">Оновити</button>
-      </div>
       <div id="list">Завантаження...</div>
     </section>
   </main>
