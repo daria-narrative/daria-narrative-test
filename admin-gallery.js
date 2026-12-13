@@ -7,12 +7,20 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all";
 
+// --- ЧИСТИЙ БІЛИЙ ФОН + БЕЗ ЛІНІЙ ---
+document.documentElement.style.background = "#fff";
+document.body.style.background = "#fff";
+document.body.style.backgroundColor = "#fff";
+document.body.style.border = "none";
+const mainEl2 = document.querySelector("main");
+if (mainEl2) { mainEl2.style.background = "#fff"; mainEl2.style.backgroundColor = "#fff"; mainEl2.style.border = "none"; mainEl2.style.boxShadow = "none"; }
+
 // Ховаємо верх через CSS, щоб ніхто не перебив
 let hideStyle = document.getElementById("gallery-hide-top-style");
 if (!hideStyle) {
   hideStyle = document.createElement("style");
   hideStyle.id = "gallery-hide-top-style";
-  hideStyle.textContent = "#admin-nav, .admin-nav, nav.admin-nav { display: none !important; }";
+  hideStyle.textContent = "#admin-nav, .admin-nav, nav.admin-nav { display: none !important; } html, body, main, .admin-wrap, .admin-container, .container, .admin-page, .page, .wrapper, #list, #gallery-top, #filter-bar { background: #fff !important; background-color: #fff !important; border: none !important; box-shadow: none !important; } h3, .item, .item-left { border: none !important; border-top: none !important; border-bottom: none !important; box-shadow: none !important; }";
   document.head.appendChild(hideStyle);
 }
 if (refreshBtn) refreshBtn.style.display = "none";
@@ -51,7 +59,9 @@ dock.style.right = "0";
 dock.style.bottom = "0";
 dock.style.zIndex = "999";
 dock.style.background = "#fff";
-dock.style.borderTop = "1px solid #e6e1d6";
+dock.style.border = "none";
+dock.style.borderTop = "none";
+dock.style.boxShadow = "none";
 dock.style.padding = "6px 12px calc(6px + env(safe-area-inset-bottom))";
 
 const bottomNav = document.createElement("div");
@@ -63,9 +73,9 @@ bottomNav.style.alignItems = "flex-start";
 // ІКОНКИ - НОРМАЛЬНІ, ГАРНІ, КОЛЬОРОВІ, БЕЗ SVG
 const ICONS = {
   home: "🏠",
-  gallery: "🖼️",
+  gallery: "🖼",
   analytics: "📊",
-  settings: "⚙️"
+  settings: "⚙"
 };
 
 function makeNavItem(href, iconKey, label, active) {
@@ -93,7 +103,7 @@ function makeNavItem(href, iconKey, label, active) {
   iconWrap.style.alignItems = "center";
   iconWrap.style.justifyContent = "center";
   iconWrap.style.background = active ? "rgba(143, 154, 90, 0.18)" : "#f4f2ec";
-  iconWrap.style.border = active ? "1px solid rgba(143, 154, 90, 0.4)" : "1px solid #e6e1d6";
+  iconWrap.style.border = "none";
 
   const iconEl = document.createElement("span");
   iconEl.textContent = ICONS[iconKey];
@@ -130,7 +140,7 @@ dock.appendChild(bottomNav);
 document.body.appendChild(dock);
 document.body.style.paddingBottom = "76px";
 
-// --- ВЕРХ: Ваші зйомки — біла картка ---
+// --- ВЕРХ: Ваші зйомки — БЕЗ РАМКИ, чисто білий ---
 let galleryTop = document.getElementById("gallery-top");
 if (galleryTop) galleryTop.remove();
 
@@ -141,9 +151,9 @@ galleryTop.style.justifyContent = "space-between";
 galleryTop.style.alignItems = "center";
 galleryTop.style.gap = "14px";
 galleryTop.style.background = "#fff";
-galleryTop.style.border = "1px solid #ddd6c8";
-galleryTop.style.borderRadius = "16px";
-galleryTop.style.padding = "16px";
+galleryTop.style.border = "none";
+galleryTop.style.borderRadius = "0";
+galleryTop.style.padding = "16px 0";
 galleryTop.style.margin = "4px 0 16px";
 galleryTop.style.boxShadow = "none";
 
@@ -198,6 +208,9 @@ if (!filterBar) {
   filterBar.style.flexDirection = "column";
   filterBar.style.gap = "8px";
   filterBar.style.margin = "0 0 20px";
+  filterBar.style.background = "#fff";
+  filterBar.style.border = "none";
+  filterBar.style.boxShadow = "none";
 
   const filterLabel = document.createElement("label");
   filterLabel.textContent = "Оберіть категорію зйомки";
@@ -211,7 +224,7 @@ if (!filterBar) {
   filterSelect.id = "category-filter";
   filterSelect.style.padding = "12px";
   filterSelect.style.borderRadius = "10px";
-  filterSelect.style.border = "1px solid #ddd6c8";
+  filterSelect.style.border = "1px solid #eee";
   filterSelect.style.fontSize = "14px";
   filterSelect.style.fontFamily = "'Georgia', 'Times New Roman', serif";
   filterSelect.style.background = "#fff";
@@ -381,14 +394,23 @@ function renderCategory(title, categoryItems) {
   heading.style.margin = "24px 0 8px";
   heading.style.fontFamily = "'Georgia', 'Times New Roman', serif";
   heading.style.fontSize = "18px";
+  heading.style.border = "none";
+  heading.style.borderBottom = "none";
+  heading.style.boxShadow = "none";
   list.appendChild(heading);
 
   categoryItems.forEach(function(item, index) {
     const globalIndex = items.indexOf(item);
     const row = document.createElement("div");
     row.className = "item";
+    row.style.background = "#fff";
+    row.style.border = "none";
+    row.style.borderTop = "none";
+    row.style.borderBottom = "none";
+    row.style.boxShadow = "none";
     const left = document.createElement("div");
     left.className = "item-left";
+    left.style.border = "none";
     const img = document.createElement("img");
     img.className = "item-thumb";
     img.src = item.cover_url;
