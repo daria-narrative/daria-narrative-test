@@ -35,7 +35,7 @@ dock.style.right = "0";
 dock.style.bottom = "0";
 dock.style.zIndex = "100";
 dock.style.background = "#fff";
-dock.style.borderTop = "1px solid #eee";
+dock.style.borderTop = "1px solid #e6e1d6";
 dock.style.padding = "6px 12px calc(6px + env(safe-area-inset-bottom))";
 
 const bottomNav = document.createElement("div");
@@ -45,10 +45,10 @@ bottomNav.style.justifyContent = "space-around";
 bottomNav.style.alignItems = "flex-start";
 
 const ICONS = {
-  home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 L12 3 L21 11.5"/><path d="M5.5 10.5 V20 H18.5 V10.5"/></svg>',
-  gallery: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.4"/><path d="M21 16 L16.5 11.5 L7 19"/></svg>',
-  analytics: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 20 V10"/><path d="M11 20 V4"/><path d="M16 20 V8"/><path d="M21 20 V12"/></svg>',
-  settings: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5 V4.5 M12 19.5 V21.5 M2.5 12 H4.5 M19.5 12 H21.5 M5 5 L6.4 6.4 M17.6 17.6 L19 19 M19 5 L17.6 6.4 M6.4 17.6 L5 19"/></svg>'
+  home: [STRIPPED 227 bytes],
+  gallery: [STRIPPED 272 bytes],
+  analytics: [STRIPPED 217 bytes],
+  settings: [STRIPPED 320 bytes]
 };
 
 function makeNavItem(href, iconKey, label, active) {
@@ -61,10 +61,16 @@ function makeNavItem(href, iconKey, label, active) {
   a.style.textDecoration = "none";
   a.style.flex = "1";
   a.style.color = active ? "#8f9a5a" : "#6b6b6b";
+  a.style.fontFamily = "'Georgia', 'Times New Roman', serif";
   a.style.fontSize = "11px";
   a.style.fontWeight = active ? "700" : "400";
   a.style.padding = "2px 0 0";
   a.style.lineHeight = "1.2";
+  const labelEl = document.createElement("span");
+  labelEl.textContent = label;
+  const iconWrap = document.createElement("span");
+  iconWrap.innerHTML = ICONS[iconKey];
+  iconWrap.style.display = "flex";
   // Маленька акуратна рисочка тільки під активною, по центру
   const underline = document.createElement("span");
   underline.style.display = "block";
@@ -73,8 +79,7 @@ function makeNavItem(href, iconKey, label, active) {
   underline.style.borderRadius = "99px";
   underline.style.marginTop = "3px";
   underline.style.background = active ? "#8f9a5a" : "transparent";
-  a.innerHTML = ICONS[iconKey] + "<span>" + label + "</span>";
-  a.appendChild(underline);
+  a.append(iconWrap, labelEl, underline);
   return a;
 }
 
@@ -90,7 +95,7 @@ document.body.appendChild(dock);
 // Компактна панель — достатньо 76px знизу, щоб остання зйомка не ховалась
 document.body.style.paddingBottom = "76px";
 
-// --- ВЕРХ: Мої зйомки — біла картка, як на зразку ---
+// --- ВЕРХ: Ваші зйомки — біла картка ---
 let galleryTop = document.getElementById("gallery-top");
 if (galleryTop) galleryTop.remove();
 
@@ -101,33 +106,36 @@ galleryTop.style.justifyContent = "space-between";
 galleryTop.style.alignItems = "center";
 galleryTop.style.gap = "14px";
 galleryTop.style.background = "#fff";
-galleryTop.style.border = "1px solid #e6e1d6";
-galleryTop.style.borderRadius = "20px";
-galleryTop.style.padding = "18px 16px";
-galleryTop.style.margin = "4px 0 18px";
-galleryTop.style.boxShadow = "0 2px 10px rgba(0,0,0,0.04)";
+galleryTop.style.border = "1px solid #ddd6c8";
+galleryTop.style.borderRadius = "16px";
+galleryTop.style.padding = "16px";
+galleryTop.style.margin = "4px 0 16px";
+galleryTop.style.boxShadow = "none";
 
 const leftCol = document.createElement("div");
 leftCol.style.flex = "1";
 leftCol.style.minWidth = "0";
 
 const galleryTitle = document.createElement("div");
-galleryTitle.textContent = "Мої зйомки";
-galleryTitle.style.fontSize = "22px";
+galleryTitle.textContent = "Ваші зйомки";
+galleryTitle.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+galleryTitle.style.fontSize = "20px";
 galleryTitle.style.fontWeight = "700";
 galleryTitle.style.lineHeight = "1.2";
-galleryTitle.style.color = "#111";
+galleryTitle.style.letterSpacing = "-0.2px";
+galleryTitle.style.color = "#222";
 
 const gallerySub = document.createElement("div");
-gallerySub.textContent = "Керуйте своїми фотосесіями та публікаціями";
+gallerySub.textContent = "Зберігайте та керуйте своїми фотосесіями.";
+gallerySub.style.fontFamily = "'Georgia', 'Times New Roman', serif";
 gallerySub.style.fontSize = "13px";
-gallerySub.style.lineHeight = "1.4";
-gallerySub.style.color = "#777";
-gallerySub.style.marginTop = "6px";
+gallerySub.style.lineHeight = "1.45";
+gallerySub.style.color = "#6f6a5e";
+gallerySub.style.marginTop = "5px";
 
 leftCol.append(galleryTitle, gallerySub);
 
-// Кнопка + Додати — маленька зелена пігулка справа, як на зразку
+// Кнопка + Додати — маленька зелена пігулка справа
 const addBtn = document.createElement("a");
 addBtn.href = "admin-upload.html";
 addBtn.textContent = "+  Додати";
@@ -135,9 +143,10 @@ addBtn.style.flexShrink = "0";
 addBtn.style.textDecoration = "none";
 addBtn.style.background = "#8f9a5a";
 addBtn.style.color = "#fff";
-addBtn.style.fontSize = "15px";
-addBtn.style.fontWeight = "600";
-addBtn.style.padding = "12px 18px";
+addBtn.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+addBtn.style.fontSize = "14px";
+addBtn.style.fontWeight = "700";
+addBtn.style.padding = "10px 16px";
 addBtn.style.borderRadius = "999px";
 addBtn.style.whiteSpace = "nowrap";
 
@@ -157,16 +166,18 @@ if (!filterBar) {
   const filterLabel = document.createElement("label");
   filterLabel.textContent = "Оберіть категорію зйомки";
   filterLabel.htmlFor = "category-filter";
-  filterLabel.style.fontSize = "15px";
-  filterLabel.style.fontWeight = "600";
+  filterLabel.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+  filterLabel.style.fontSize = "14px";
+  filterLabel.style.fontWeight = "700";
   filterLabel.style.color = "#2b2b2b";
 
   const filterSelect = document.createElement("select");
   filterSelect.id = "category-filter";
   filterSelect.style.padding = "12px";
-  filterSelect.style.borderRadius = "8px";
-  filterSelect.style.border = "1px solid #d8d3c5";
-  filterSelect.style.fontSize = "15px";
+  filterSelect.style.borderRadius = "10px";
+  filterSelect.style.border = "1px solid #ddd6c8";
+  filterSelect.style.fontSize = "14px";
+  filterSelect.style.fontFamily = "'Georgia', 'Times New Roman', serif";
   filterSelect.style.background = "#fff";
   filterSelect.style.width = "100%";
   filterSelect.style.boxSizing = "border-box";
@@ -188,10 +199,10 @@ if (!filterBar) {
   filterSelect.addEventListener("change", () => setFilter(filterSelect.value));
 
   filterBar.append(filterLabel, filterSelect);
-
-  if (list && list.parentNode) {
-    list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
-  }
+}
+// ФІКС: фільтр завжди одразу після картки, навіть якщо картка перестворилась
+if (list && list.parentNode && filterBar) {
+  list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
 }
 
 function setFilter(filter) {
@@ -219,7 +230,7 @@ if (!saveBar) {
   saveBar.style.display = "none";
   saveBar.style.margin = "12px 0";
   saveBar.style.padding = "12px";
-  saveBar.style.borderRadius = "12px";
+  saveBar.style.borderRadius = "10px";
   saveBar.style.alignItems = "center";
   saveBar.style.justifyContent = "space-between";
   saveBar.style.gap = "12px";
@@ -325,6 +336,8 @@ function renderCategory(title, categoryItems) {
   const heading = document.createElement("h3");
   heading.textContent = `${title} (${categoryItems.length})`;
   heading.style.margin = "24px 0 8px";
+  heading.style.fontFamily = "'Georgia', 'Times New Roman', serif";
+  heading.style.fontSize = "18px";
   list.appendChild(heading);
 
   categoryItems.forEach((item, index) => {
