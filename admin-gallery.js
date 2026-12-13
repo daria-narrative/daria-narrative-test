@@ -60,12 +60,12 @@ bottomNav.style.display = "flex";
 bottomNav.style.justifyContent = "space-around";
 bottomNav.style.alignItems = "flex-start";
 
-// ІКОНКИ - ТІЛЬКИ СИМВОЛАМИ, БЕЗ SVG, щоб копіювання їх не ламало
+// ІКОНКИ - НОРМАЛЬНІ, ГАРНІ, КОЛЬОРОВІ, БЕЗ SVG
 const ICONS = {
-  home: "⌂",
-  gallery: "▦",
-  analytics: "▂▃▅",
-  settings: "⚙"
+  home: "🏠",
+  gallery: "🖼️",
+  analytics: "📊",
+  settings: "⚙️"
 };
 
 function makeNavItem(href, iconKey, label, active) {
@@ -74,20 +74,35 @@ function makeNavItem(href, iconKey, label, active) {
   a.style.display = "flex";
   a.style.flexDirection = "column";
   a.style.alignItems = "center";
-  a.style.gap = "2px";
+  a.style.gap = "3px";
   a.style.textDecoration = "none";
   a.style.flex = "1";
-  a.style.color = active ? "#8f9a5a" : "#6b6b6b";
+  a.style.color = active ? "#8f9a5a" : "#5a5a5a";
   a.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-  a.style.fontSize = "11px";
+  a.style.fontSize = "12px";
   a.style.fontWeight = active ? "700" : "400";
-  a.style.padding = "2px 0 0";
+  a.style.padding = "4px 0 0";
   a.style.lineHeight = "1.2";
 
+  // Кружечок за іконкою - як в нормальних додатках
   const iconWrap = document.createElement("span");
-  iconWrap.textContent = ICONS[iconKey];
-  iconWrap.style.fontSize = "22px";
-  iconWrap.style.lineHeight = "1";
+  iconWrap.style.width = "44px";
+  iconWrap.style.height = "44px";
+  iconWrap.style.borderRadius = "50%";
+  iconWrap.style.display = "flex";
+  iconWrap.style.alignItems = "center";
+  iconWrap.style.justifyContent = "center";
+  iconWrap.style.background = active ? "rgba(143, 154, 90, 0.18)" : "#f4f2ec";
+  iconWrap.style.border = active ? "1px solid rgba(143, 154, 90, 0.4)" : "1px solid #e6e1d6";
+
+  const iconEl = document.createElement("span");
+  iconEl.textContent = ICONS[iconKey];
+  iconEl.style.fontSize = "26px";
+  iconEl.style.lineHeight = "1";
+  iconEl.style.display = "block";
+  iconEl.style.opacity = "1";
+
+  iconWrap.appendChild(iconEl);
 
   const labelEl = document.createElement("span");
   labelEl.textContent = label;
@@ -97,7 +112,7 @@ function makeNavItem(href, iconKey, label, active) {
   underline.style.width = "32px";
   underline.style.height = "3px";
   underline.style.borderRadius = "99px";
-  underline.style.marginTop = "3px";
+  underline.style.marginTop = "2px";
   underline.style.background = active ? "#8f9a5a" : "transparent";
 
   a.appendChild(iconWrap);
@@ -576,8 +591,6 @@ if (refreshBtn) refreshBtn.addEventListener("click", loadPhotoshoots);
     if (session && session !== "TIMEOUT") {
       await loadPhotoshoots();
     } else {
-      // requireAdmin завис або нема сесії - все одно пробуємо завантажити список
-      // якщо сесії реально нема, Supabase поверне помилку і ми її покажемо, а не висітимемо
       await loadPhotoshoots();
     }
   } catch (err) {
