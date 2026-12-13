@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Галерея — daria.narrative</title>
   <link rel="stylesheet" href="admin.css?v=2">
-  <link rel="stylesheet" href="admin-gallery.css?v=2">
+  <link rel="stylesheet" href="admin-gallery.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
   <script src="admin-supabase.js" defer></script>
   <script src="admin-auth.js" defer></script>
@@ -28,5 +28,25 @@
       <div id="list">Завантаження...</div>
     </section>
   </main>
+
+  <!-- НИЖНЯ ПАНЕЛЬ - в HTML, іконки малюємо CSS -->
+  <nav class="bottom-nav">
+    <a href="admin.html" class="nav-item">
+      <span class="nav-icon icon-home"><span class="home-roof"></span><span class="home-body"></span></span>
+      <span>Панель</span>
+    </a>
+    <a href="admin-gallery.html" class="nav-item active">
+      <span class="nav-icon icon-gallery"><span class="gal-frame"></span><span class="gal-mount"></span><span class="gal-sun"></span></span>
+      <span>Галерея</span>
+    </a>
+    <a href="admin-analytics.html" class="nav-item">
+      <span class="nav-icon icon-analytics"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>
+      <span>Аналітика</span>
+    </a>
+    <a href="admin-settings.html" class="nav-item">
+      <span class="nav-icon icon-settings"><span class="gear-circle"></span><span class="gear-dot"></span></span>
+      <span>Налаштування</span>
+    </a>
+  </nav>
 </body>
 </html>
