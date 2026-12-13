@@ -35,6 +35,29 @@
   cursor: pointer;
 }
 
+/* Перегляд зверху + Фільтр — щоб не були голими лінками */
+#preview-site-bar,
+#filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+#preview-site-bar a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+#filter-bar button {
+  white-space: nowrap;
+}
+
+/* Заголовок категорії Love Story (2) + Дивитись на сайті */
+#list > div:first-child {
+  box-sizing: border-box;
+}
+
 /* Рядок серії — компʼютер: фото + назва + кнопки в один рядок */
 #list .item {
   display: flex;
@@ -85,12 +108,15 @@
   color: #777;
 }
 
-/* Кнопки в списку */
+/* Кнопки в списку — ФІКС: переносяться, а не обрізаються */
 .item > div:last-child {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   align-items: center;
   flex-shrink: 0;
+  max-width: 480px;
+  justify-content: flex-end;
 }
 
 .item a.btn-outline {
@@ -101,6 +127,14 @@
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 15px;
   border-radius: 6px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.item button.btn-outline,
+.item button.btn-danger {
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 
 /* МОБІЛЬНИЙ ВИГЛЯД — телефон: назва не ламається, кнопки в ряд */
@@ -126,13 +160,15 @@
     font-size: 16px;
   }
 
-  /* Кнопки — в один ряд на всю ширину: ↑ ↓ Редагувати Видалити */
+  /* Кнопки — 5 штук: 1-й ряд ↑ ↓ Редагувати Перегляд, 2-й ряд Видалити на всю ширину */
   #list .item-actions,
   .item > div:last-child {
     width: 100%;
+    max-width: 100%;
     display: grid;
     grid-template-columns: 44px 44px 1fr 1fr;
     gap: 8px;
+    justify-content: stretch;
   }
 
   #list .item-actions a,
@@ -149,6 +185,12 @@
     justify-content: center;
   }
 
+  /* Видалити — 5-та кнопка — на всю ширину в 2-му ряду, щоб не обрізалась */
+  #list .item-actions .btn-danger,
+  .item > div:last-child .btn-danger {
+    grid-column: 1 / -1;
+  }
+
   /* Плашка Зберегти порядок — в стовпчик на телефоні */
   #save-order-bar {
     flex-direction: column;
@@ -161,5 +203,13 @@
 
   #save-order-buttons button {
     flex: 1;
+  }
+
+  /* Перегляд + Фільтр на телефоні — в 2 колонки, не в одну лінію */
+  #preview-site-bar a,
+  #filter-bar button {
+    flex: 1 1 45%;
+    text-align: center;
+    white-space: normal;
   }
 }
