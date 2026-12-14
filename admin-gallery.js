@@ -6,6 +6,11 @@ const refreshBtn = document.getElementById("refresh-btn");
 let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all";
+let currentView = "phone";
+try {
+  const savedView = localStorage.getItem("admin-gallery-view");
+  if (savedView === "phone" || savedView === "desktop") currentView = savedView;
+} catch (e) {}
 
 if (refreshBtn) refreshBtn.style.display = "none";
 const topNavEl = document.getElementById("admin-nav");
@@ -16,6 +21,41 @@ const oldAdd = document.getElementById("add-shoot-wrap");
 if (oldAdd) oldAdd.remove();
 const oldDock = document.getElementById("bottom-dock");
 if (oldDock) oldDock.remove();
+
+// --- ПЕРЕМИКАЧ ВИГЛЯДУ: Телефон / Компʼютер ---
+const viewSwitcher = document.getElementById("view-switcher");
+function applyView(view) {
+  currentView = view;
+  try { localStorage.setItem("admin-gallery-view", view); } catch (e) {}
+  if (list) {
+    list.classList.remove("view-phone", "view-desktop");
+    list.classList.add(view === "desktop" ? "view-desktop" : "view-phone");
+    list.dataset.view = view;
+  }
+  if (viewSwitcher) {
+    const btns = viewSwitcher.querySelectorAll(".view-btn");
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-active", btns[i].dataset.view === view);
+    }
+  }
+}
+function setupViewSwitcher() {
+  if (!viewSwitcher) return;
+  const btns = viewSwitcher.querySelectorAll(".view-btn");
+  for (let i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function() {
+      applyView(btns[i].dataset.view);
+      renderList();
+    });
+  }
+  applyView(currentView);
+}
+setupViewSwitcher();
+function syncViewSwitcherVisibility() {
+  if (!viewSwitcher || !list) return;
+  const show = list.classList.contains("show-order");
+  viewSwitcher.hidden = !show;
+}
 
 // --- ВЕРХ: Ваші зйомки ---
 let galleryTop = document.getElementById("gallery-top");
@@ -211,7 +251,7 @@ async function loadPhotoshoots() {
 }
 window.loadPhotoshoots = loadPhotoshoots;
 
-// --- Налаштувати вигляд = показати / сховати стрілки порядку ---
+// --- Налаштувати вигляд = показати / сховати стрілки порядку + перемикач Телефон / Компʼютер ---
 function toggleCustomizeView(btn) {
   if (!list) return;
   const show = list.classList.toggle("show-order");
@@ -220,6 +260,17 @@ function toggleCustomizeView(btn) {
     allBtns[i].classList.toggle("is-active", show);
   }
   if (btn) btn.classList.toggle("is-active", show);
+  syncViewSwitcherVisibility();
+}
+
+function makeMoveBtn(text, disabled, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn-outline move-btn";
+  b.textContent = text;
+  b.disabled = disabled;
+  b.addEventListener("click", onClick);
+  return b;
 }
 
 function renderCategory(title, categoryItems) {
@@ -264,6 +315,7 @@ function renderCategory(title, categoryItems) {
 
   categoryItems.forEach(function(item, index) {
     const globalIndex = items.indexOf(item);
+    const isDesktop = currentView === "desktop";
 
     // Картка як на 2-му фото: БЕЗ ...
     const row = document.createElement("div");
@@ -307,19 +359,27 @@ function renderCategory(title, categoryItems) {
     const actions = document.createElement("div");
     actions.className = "item-actions";
 
-    const upBtn = document.createElement("button");
-    upBtn.type = "button";
-    upBtn.className = "btn-outline move-btn";
-    upBtn.textContent = "↑";
-    upBtn.disabled = index === 0;
-    upBtn.addEventListener("click", function() { movePhotoshoot(globalIndex, -1, item.category); });
+    // Телефон (1 колонка): тільки ↑ ↓
+    // Компʼютер (3 колонки): ↑ ↓ ← →, ↑/↓ = на цілий ряд (3), ←/→ = на 1 вбік
+    const upBtn = makeMoveBtn("↑", isDesktop ? index < 3 : index === 0, function() {
+      movePhotoshoot(globalIndex, isDesktop ? -3 : -1, item.category);
+    });
+    const downBtn = makeMoveBtn("↓", isDesktop ? index + 3 >= categoryItems.length : index === categoryItems.length - 1, function() {
+      movePhotoshoot(globalIndex, isDesktop ? 3 : 1, item.category);
+    });
+    actions.appendChild(upBtn);
+    actions.appendChild(downBtn);
 
-    const downBtn = document.createElement("button");
-    downBtn.type = "button";
-    downBtn.className = "btn-outline move-btn";
-    downBtn.textContent = "↓";
-    downBtn.disabled = index === categoryItems.length - 1;
-    downBtn.addEventListener("click", function() { movePhotoshoot(globalIndex, 1, item.category); });
+    if (isDesktop) {
+      const leftBtn = makeMoveBtn("←", index === 0, function() {
+        movePhotoshoot(globalIndex, -1, item.category);
+      });
+      const rightBtn = makeMoveBtn("→", index === categoryItems.length - 1, function() {
+        movePhotoshoot(globalIndex, 1, item.category);
+      });
+      actions.appendChild(leftBtn);
+      actions.appendChild(rightBtn);
+    }
 
     const editLink = document.createElement("a");
     editLink.href = "admin-upload.html?id=" + item.id;
@@ -339,8 +399,6 @@ function renderCategory(title, categoryItems) {
     deleteBtn.textContent = "Видалити";
     deleteBtn.addEventListener("click", function() { deletePhotoshoot(item); });
 
-    actions.appendChild(upBtn);
-    actions.appendChild(downBtn);
     actions.appendChild(editLink);
     actions.appendChild(previewLink);
     actions.appendChild(deleteBtn);
@@ -360,6 +418,8 @@ function renderList() {
   const wasShowOrder = list.classList.contains("show-order");
   list.innerHTML = "";
   if (wasShowOrder) list.classList.add("show-order");
+  applyView(currentView);
+  syncViewSwitcherVisibility();
   if (!items || items.length === 0) {
     list.textContent = "Поки що немає фотосесій.";
     return;

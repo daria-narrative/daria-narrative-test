@@ -5,11 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Галерея — daria.narrative</title>
   <link rel="stylesheet" href="admin.css?v=2">
-  <link rel="stylesheet" href="admin-gallery.css?v=8">
+  <link rel="stylesheet" href="admin-gallery.css?v=13">
 </head>
 <body>
   <main class="container">
     <section class="card">
+      <!-- ПЕРЕМИКАЧ ВИГЛЯДУ: зверху Телефон, знизу Компʼютер. JS показує його тільки в режимі Налаштувати вигляд -->
+      <div id="view-switcher" class="view-switcher" hidden>
+        <button type="button" class="view-btn is-active" data-view="phone">
+          <span class="view-btn-title">Телефон</span>
+          <span class="view-btn-sub">1 колонка &middot; тільки &uarr; &darr;</span>
+        </button>
+        <button type="button" class="view-btn" data-view="desktop">
+          <span class="view-btn-title">Компʼютер</span>
+          <span class="view-btn-sub">3 колонки &middot; &uarr; &darr; &larr; &rarr;</span>
+        </button>
+      </div>
       <div id="list">Завантаження...</div>
     </section>
   </main>
@@ -38,6 +49,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
   <script src="admin-supabase.js"></script>
   <script src="admin-auth.js"></script>
-  <script src="admin-gallery.js?v=12"></script>
+  <script src="admin-gallery.js?v=13"></script>
 </body>
 </html>
