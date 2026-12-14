@@ -4,36 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Галерея — daria.narrative</title>
-  <link rel="stylesheet" href="admin.css?v=3">
-  <link rel="stylesheet" href="admin-gallery.css?v=21">
+  <link rel="stylesheet" href="admin.css?v=4">
+  <link rel="stylesheet" href="admin-gallery.css?v=22">
 </head>
 <body>
   <main class="container">
     <section class="card">
-      <div class="gallery-top">
+      <div class="gallery-top" id="gallery-top">
         <div class="gallery-top-left">
           <div class="gallery-top-title">Ваші зйомки</div>
           <div class="gallery-top-sub">Зберігайте та керуйте своїми фотосесіями.</div>
         </div>
-        <a class="gallery-add-btn" href="admin.html">+ Додати зйомку</a>
+        <a class="gallery-add-btn" href="admin-upload.html">+ Додати зйомку</a>
       </div>
-
-      <!-- КЕРУВАННЯ КАТЕГОРІЯМИ -->
-      <section id="categories-section">
-        <div class="section-heading">
-          <h2>Категорії</h2>
-        </div>
-        <p class="hint">Назва категорії тут — це та сама назва, що бачать відвідувачі в Портфоліо. Поміняла тут — помінялось і там.</p>
-        <div id="categories-list">Завантаження категорій...</div>
-        <form id="category-form">
-          <label for="category-title">Нова категорія — назва</label>
-          <input type="text" id="category-title" placeholder="Наприклад: Весільна зйомка" required>
-          <label for="category-cover" class="file-label">Фото категорії (обкладинка в Портфоліо)</label>
-          <input type="file" id="category-cover" accept="image/*">
-          <button type="submit" id="category-add-btn">+ Додати категорію</button>
-          <p id="category-status" class="status"></p>
-        </form>
-      </section>
 
       <!-- ПЕРЕМИКАЧ ВИГЛЯДУ: зверху Телефон, знизу Компʼютер. JS показує його тільки в режимі Налаштувати вигляд -->
       <div id="view-switcher" class="view-switcher" hidden>
@@ -74,6 +57,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
   <script src="admin-supabase.js"></script>
   <script src="admin-auth.js"></script>
-  <script src="admin-gallery.js?v=14"></script>
+  <script src="admin-gallery.js?v=17"></script>
 </body>
 </html>

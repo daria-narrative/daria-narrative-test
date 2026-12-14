@@ -10,6 +10,8 @@ function categoryLink(slug) {
 }
 
 async function loadCategories() {
+  if (!listEl) return;
+
   // 1. Категорії з таблиці categories — це головне джерело назв і фото
   const { data: cats, error: catsError } = await db
     .from("categories")
@@ -52,12 +54,12 @@ async function loadCategories() {
 
   if (!categories.length) {
     listEl.innerHTML = "";
-    emptyEl.classList.remove("hidden");
+    if (emptyEl) emptyEl.classList.remove("hidden");
     return;
   }
 
   listEl.innerHTML = "";
-  emptyEl.classList.add("hidden");
+  if (emptyEl) emptyEl.classList.add("hidden");
 
   categories.forEach((cat) => {
     const cover = cat.cover_url || coverByCategory[cat.slug] || "";

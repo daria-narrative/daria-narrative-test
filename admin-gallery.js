@@ -1,10 +1,13 @@
 const TABLE = "photoshoots";
+const CATEGORIES_TABLE = "categories";
 const BUCKET = "photos";
 const list = document.getElementById("list");
 const refreshBtn = document.getElementById("refresh-btn");
 
 let items = [];
+let categories = [];
 let hasUnsavedOrder = false;
+let hasUnsavedCategoryOrder = false;
 let currentFilter = "all";
 let currentView = "phone";
 let activeCustomizeCategory = null;
@@ -108,7 +111,7 @@ galleryTop.appendChild(leftCol);
 galleryTop.appendChild(addBtn);
 if (list && list.parentNode) list.parentNode.insertBefore(galleryTop, list);
 
-// --- Фільтр ---
+// --- Фільтр: Всі серії / Портфоліо / Love Story / Індивідуальні ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
@@ -125,6 +128,10 @@ if (!filterBar) {
   optAll.value = "all";
   optAll.textContent = "Всі серії";
 
+  const optPortfolio = document.createElement("option");
+  optPortfolio.value = "portfolio";
+  optPortfolio.textContent = "Портфоліо";
+
   const optLove = document.createElement("option");
   optLove.value = "lovestory";
   optLove.textContent = "Love Story";
@@ -134,6 +141,7 @@ if (!filterBar) {
   optInd.textContent = "Індивідуальні";
 
   filterSelect.appendChild(optAll);
+  filterSelect.appendChild(optPortfolio);
   filterSelect.appendChild(optLove);
   filterSelect.appendChild(optInd);
   filterSelect.value = currentFilter;
@@ -141,13 +149,22 @@ if (!filterBar) {
 
   filterBar.appendChild(filterLabel);
   filterBar.appendChild(filterSelect);
+} else {
+  // Якщо фільтр вже є в HTML — додаємо Портфоліо, якщо його нема
+  const sel = filterBar.querySelector("#category-filter");
+  if (sel && !sel.querySelector('option[value="portfolio"]')) {
+    const optPortfolio = document.createElement("option");
+    optPortfolio.value = "portfolio";
+    optPortfolio.textContent = "Портфоліо";
+    sel.insertBefore(optPortfolio, sel.querySelector('option[value="lovestory"]') || null);
+  }
 }
 if (list && list.parentNode && filterBar) {
   list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
 }
 
 function setFilter(filter) {
-  if (hasUnsavedOrder) {
+  if (hasUnsavedOrder || hasUnsavedCategoryOrder) {
     const ok = confirm("У тебе є незбережені зміни порядку. Перейти до іншого фільтру і втратити їх?");
     if (!ok) {
       const sel = document.getElementById("category-filter");
@@ -155,6 +172,7 @@ function setFilter(filter) {
       return;
     }
     hasUnsavedOrder = false;
+    hasUnsavedCategoryOrder = false;
     showSaveBar("hide");
   }
   currentFilter = filter;
@@ -238,8 +256,18 @@ function getStoragePath(url) {
   return decodeURIComponent(url.split(marker)[1]);
 }
 
+async function loadCategories() {
+  if (typeof supabaseClient === "undefined" || !supabaseClient) return;
+  const res = await supabaseClient
+    .from(CATEGORIES_TABLE)
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+  if (!res.error && res.data) categories = res.data;
+}
+
 async function loadPhotoshoots() {
-  if (hasUnsavedOrder) {
+  if (hasUnsavedOrder || hasUnsavedCategoryOrder) {
     const ok = confirm("У тебе є незбережені зміни порядку. Завантажити заново і втратити їх?");
     if (!ok) return;
   }
@@ -265,7 +293,9 @@ async function loadPhotoshoots() {
       return;
     }
     items = res.data || [];
+    await loadCategories();
     hasUnsavedOrder = false;
+    hasUnsavedCategoryOrder = false;
     showSaveBar("hide");
     renderList();
   } catch (err) {
@@ -452,6 +482,195 @@ function renderCategory(title, categoryItems) {
   });
 }
 
+// --- ПОРТФОЛІО: картки категорій ---
+function renderPortfolio() {
+  const headRow = document.createElement("div");
+  headRow.className = "category-head";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Портфоліо (" + categories.length + ")";
+
+  const customizeBtn = document.createElement("button");
+  customizeBtn.type = "button";
+  customizeBtn.className = "customize-btn";
+  if (list && list.classList.contains("show-order")) customizeBtn.classList.add("is-active");
+  customizeBtn.setAttribute("aria-label", "Налаштувати вигляд");
+  customizeBtn.addEventListener("click", function() { toggleCustomizeView(customizeBtn); });
+
+  const customizeIcon = document.createElement("span");
+  customizeIcon.className = "customize-icon";
+  customizeIcon.setAttribute("aria-hidden", "true");
+  const row1 = document.createElement("span");
+  row1.className = "slider-row s1";
+  const row2 = document.createElement("span");
+  row2.className = "slider-row s2";
+  const row3 = document.createElement("span");
+  row3.className = "slider-row s3";
+  customizeIcon.appendChild(row1);
+  customizeIcon.appendChild(row2);
+  customizeIcon.appendChild(row3);
+
+  const customizeText = document.createElement("span");
+  customizeText.textContent = "Налаштувати вигляд";
+  customizeBtn.appendChild(customizeIcon);
+  customizeBtn.appendChild(customizeText);
+
+  headRow.appendChild(heading);
+  headRow.appendChild(customizeBtn);
+  list.appendChild(headRow);
+
+  categories.forEach(function(cat, index) {
+    const isDesktop = currentView === "desktop";
+    const shootsCount = items.filter(function(i) { return i.category === cat.slug; }).length;
+
+    const row = document.createElement("div");
+    row.className = "item shoot-card category-card";
+
+    const img = document.createElement("img");
+    img.className = "item-thumb";
+    img.src = cat.cover_url || "";
+    img.alt = cat.title;
+    img.loading = "lazy";
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+
+    const name = document.createElement("strong");
+    name.className = "shoot-title";
+    name.textContent = (index + 1) + ". " + cat.title;
+
+    const meta = document.createElement("div");
+    meta.className = "shoot-meta";
+
+    const count = document.createElement("span");
+    count.className = "shoot-count";
+    count.textContent = shootsCount + " зйомок";
+
+    meta.appendChild(count);
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+
+    const upBtn = makeMoveBtn("↑", isDesktop ? index < 3 : index === 0, function() {
+      moveCategory(index, isDesktop ? -3 : -1);
+    });
+    const downBtn = makeMoveBtn("↓", isDesktop ? index + 3 >= categories.length : index === categories.length - 1, function() {
+      moveCategory(index, isDesktop ? 3 : 1);
+    });
+    actions.appendChild(upBtn);
+    actions.appendChild(downBtn);
+
+    if (isDesktop) {
+      const leftBtn = makeMoveBtn("←", index === 0, function() { moveCategory(index, -1); });
+      const rightBtn = makeMoveBtn("→", index === categories.length - 1, function() { moveCategory(index, 1); });
+      actions.appendChild(leftBtn);
+      actions.appendChild(rightBtn);
+    }
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn-outline btn-edit";
+    editBtn.textContent = "Змінити назву";
+    editBtn.addEventListener("click", function() { editCategory(cat); });
+
+    const coverBtn = document.createElement("button");
+    coverBtn.type = "button";
+    coverBtn.className = "btn-outline btn-preview";
+    coverBtn.textContent = "Змінити фото";
+    coverBtn.addEventListener("click", function() { changeCategoryCover(cat); });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.type = "button";
+    deleteBtn.className = "btn-delete";
+    deleteBtn.textContent = "Видалити";
+    deleteBtn.addEventListener("click", function() { deleteCategory(cat); });
+
+    actions.appendChild(editBtn);
+    actions.appendChild(coverBtn);
+    actions.appendChild(deleteBtn);
+
+    body.appendChild(name);
+    body.appendChild(meta);
+    body.appendChild(actions);
+
+    row.appendChild(img);
+    row.appendChild(body);
+    list.appendChild(row);
+  });
+
+  // + Додати категорію
+  const addRow = document.createElement("div");
+  addRow.className = "item shoot-card add-category-card";
+  const addInner = document.createElement("button");
+  addInner.type = "button";
+  addInner.className = "btn-outline";
+  addInner.textContent = "+ Додати категорію";
+  addInner.addEventListener("click", addCategory);
+  addRow.appendChild(addInner);
+  list.appendChild(addRow);
+}
+
+function moveCategory(index, step) {
+  const target = index + step;
+  if (target < 0 || target >= categories.length) return;
+  const tmp = categories[index];
+  categories[index] = categories[target];
+  categories[target] = tmp;
+  hasUnsavedCategoryOrder = true;
+  showSaveBar("unsaved");
+  renderList();
+}
+
+async function editCategory(cat) {
+  const newTitle = prompt("Нова назва категорії:", cat.title);
+  if (newTitle === null) return;
+  const title = newTitle.trim();
+  if (!title) return;
+  const res = await supabaseClient.from(CATEGORIES_TABLE).update({ title: title }).eq("id", cat.id);
+  if (res.error) { alert("Не вдалося: " + res.error.message); return; }
+  cat.title = title;
+  renderList();
+}
+
+async function changeCategoryCover(cat) {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.addEventListener("change", async function() {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    const fileName = "category-" + cat.slug + "-" + Date.now() + "-" + file.name;
+    const up = await supabaseClient.storage.from(BUCKET).upload(fileName, file);
+    if (up.error) { alert("Не вдалося завантажити фото: " + up.error.message); return; }
+    const pub = supabaseClient.storage.from(BUCKET).getPublicUrl(fileName);
+    const url = pub.data.publicUrl;
+    const res = await supabaseClient.from(CATEGORIES_TABLE).update({ cover_url: url }).eq("id", cat.id);
+    if (res.error) { alert("Не вдалося: " + res.error.message); return; }
+    cat.cover_url = url;
+    renderList();
+  });
+  input.click();
+}
+
+async function deleteCategory(cat) {
+  const ok = confirm("Видалити категорію «" + cat.title + "»? Зйомки всередині НЕ видаляться.");
+  if (!ok) return;
+  const res = await supabaseClient.from(CATEGORIES_TABLE).delete().eq("id", cat.id);
+  if (res.error) { alert("Не вдалося: " + res.error.message); return; }
+  categories = categories.filter(function(c) { return c.id !== cat.id; });
+  renderList();
+}
+
+async function addCategory() {
+  const title = prompt("Назва нової категорії:");
+  if (!title || !title.trim()) return;
+  const slug = title.trim().toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi, "-").replace(/^-+|-+$/g, "") || ("cat-" + Date.now());
+  const res = await supabaseClient.from(CATEGORIES_TABLE).insert([{ slug: slug, title: title.trim(), cover_url: "", sort_order: categories.length + 1 }]).select().single();
+  if (res.error) { alert("Не вдалося: " + res.error.message); return; }
+  categories.push(res.data);
+  renderList();
+}
+
 function renderList() {
   if (!list) return;
   const wasShowOrder = list.classList.contains("show-order");
@@ -462,13 +681,24 @@ function renderList() {
   if (wasShowOrder) list.classList.add("show-order");
   applyView(currentView);
   syncViewSwitcherVisibility();
+
+  if (currentFilter === "portfolio") {
+    if (!categories.length) {
+      list.textContent = "Поки що немає категорій.";
+    } else {
+      renderPortfolio();
+    }
+    placeViewSwitcherUnderCategory();
+    return;
+  }
+
   if (!items || items.length === 0) {
     list.textContent = "Поки що немає фотосесій.";
     return;
   }
 
   const lovestoryItems = items.filter(function(i) { return i.category === "lovestory"; });
-  const individualItems = items.filter(function(i) { return i.category !== "lovestory"; });
+  const individualItems = items.filter(function(i) { return i.category === "individual"; });
 
   if (currentFilter === "all") {
     renderCategory("Love Story", lovestoryItems);
@@ -504,7 +734,7 @@ function movePhotoshoot(globalIndex, step, category) {
 }
 
 async function saveOrder() {
-  if (!hasUnsavedOrder) return;
+  if (!hasUnsavedOrder && !hasUnsavedCategoryOrder) return;
 
   const saveBtn = saveBar ? saveBar.querySelector("button") : null;
   if (saveBtn) {
@@ -513,27 +743,37 @@ async function saveOrder() {
   }
 
   try {
-    const byCategory = {};
-    items.forEach(function(item) {
-      const cat = item.category || "lovestory";
-      if (!byCategory[cat]) byCategory[cat] = [];
-      byCategory[cat].push(item);
-    });
+    if (hasUnsavedOrder) {
+      const byCategory = {};
+      items.forEach(function(item) {
+        const cat = item.category || "lovestory";
+        if (!byCategory[cat]) byCategory[cat] = [];
+        byCategory[cat].push(item);
+      });
 
-    const cats = Object.keys(byCategory);
-    for (let c = 0; c < cats.length; c++) {
-      const arr = byCategory[cats[c]];
-      for (let i = 0; i < arr.length; i++) {
-        const res = await supabaseClient.from(TABLE).update({ sort_order: i + 1 }).eq("id", arr[i].id);
+      const cats = Object.keys(byCategory);
+      for (let c = 0; c < cats.length; c++) {
+        const arr = byCategory[cats[c]];
+        for (let i = 0; i < arr.length; i++) {
+          const res = await supabaseClient.from(TABLE).update({ sort_order: i + 1 }).eq("id", arr[i].id);
+          if (res.error) throw res.error;
+        }
+      }
+    }
+
+    if (hasUnsavedCategoryOrder) {
+      for (let i = 0; i < categories.length; i++) {
+        const res = await supabaseClient.from(CATEGORIES_TABLE).update({ sort_order: i + 1 }).eq("id", categories[i].id);
         if (res.error) throw res.error;
       }
     }
 
     hasUnsavedOrder = false;
+    hasUnsavedCategoryOrder = false;
     showSaveBar("success");
     renderList();
     setTimeout(function() {
-      if (!hasUnsavedOrder) showSaveBar("hide");
+      if (!hasUnsavedOrder && !hasUnsavedCategoryOrder) showSaveBar("hide");
     }, 5000);
 
   } catch (err) {
@@ -549,6 +789,7 @@ async function saveOrder() {
 
 async function cancelOrder() {
   hasUnsavedOrder = false;
+  hasUnsavedCategoryOrder = false;
   showSaveBar("hide");
   await loadPhotoshoots();
 }
