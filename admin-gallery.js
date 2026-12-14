@@ -399,44 +399,46 @@ function makeMoveBtn(text, disabled, onClick) {
   return b;
 }
 
-function renderCategory(title, categoryItems) {
+function renderCategory(title, categoryItems, showCustomize) {
   if (!categoryItems.length) return;
+  if (typeof showCustomize === "undefined") showCustomize = true;
 
   const headRow = document.createElement("div");
   headRow.className = "category-head";
 
   const heading = document.createElement("h3");
   heading.textContent = title + " (" + categoryItems.length + ")";
-
-  const customizeBtn = document.createElement("button");
-  customizeBtn.type = "button";
-  customizeBtn.className = "customize-btn";
-  if (list && list.classList.contains("show-order")) customizeBtn.classList.add("is-active");
-  customizeBtn.setAttribute("aria-label", "Налаштувати вигляд");
-  customizeBtn.addEventListener("click", function() { toggleCustomizeView(customizeBtn); });
-
-  const customizeIcon = document.createElement("span");
-  customizeIcon.className = "customize-icon";
-  customizeIcon.setAttribute("aria-hidden", "true");
-
-  const row1 = document.createElement("span");
-  row1.className = "slider-row s1";
-  const row2 = document.createElement("span");
-  row2.className = "slider-row s2";
-  const row3 = document.createElement("span");
-  row3.className = "slider-row s3";
-  customizeIcon.appendChild(row1);
-  customizeIcon.appendChild(row2);
-  customizeIcon.appendChild(row3);
-
-  const customizeText = document.createElement("span");
-  customizeText.textContent = "Налаштувати вигляд";
-
-  customizeBtn.appendChild(customizeIcon);
-  customizeBtn.appendChild(customizeText);
-
   headRow.appendChild(heading);
-  headRow.appendChild(customizeBtn);
+
+  if (showCustomize) {
+    const customizeBtn = document.createElement("button");
+    customizeBtn.type = "button";
+    customizeBtn.className = "customize-btn";
+    if (list && list.classList.contains("show-order")) customizeBtn.classList.add("is-active");
+    customizeBtn.setAttribute("aria-label", "Налаштувати вигляд");
+    customizeBtn.addEventListener("click", function() { toggleCustomizeView(customizeBtn); });
+
+    const customizeIcon = document.createElement("span");
+    customizeIcon.className = "customize-icon";
+    customizeIcon.setAttribute("aria-hidden", "true");
+
+    const row1 = document.createElement("span");
+    row1.className = "slider-row s1";
+    const row2 = document.createElement("span");
+    row2.className = "slider-row s2";
+    const row3 = document.createElement("span");
+    row3.className = "slider-row s3";
+    customizeIcon.appendChild(row1);
+    customizeIcon.appendChild(row2);
+    customizeIcon.appendChild(row3);
+
+    const customizeText = document.createElement("span");
+    customizeText.textContent = "Налаштувати вигляд";
+
+    customizeBtn.appendChild(customizeIcon);
+    customizeBtn.appendChild(customizeText);
+    headRow.appendChild(customizeBtn);
+  }
   list.appendChild(headRow);
 
   categoryItems.forEach(function(item, index) {
@@ -773,9 +775,9 @@ function renderList() {
     const slugsInOrder = [];
     categories.forEach(function(c) { if (!slugsInOrder.includes(c.slug)) slugsInOrder.push(c.slug); });
     items.forEach(function(i) { if (i.category && !slugsInOrder.includes(i.category)) slugsInOrder.push(i.category); });
-    slugsInOrder.forEach(function(slug) {
+    slugsInOrder.forEach(function(slug, slugIndex) {
       const group = items.filter(function(i) { return i.category === slug; });
-      if (group.length) renderCategory(categoryLabel(slug), group);
+      if (group.length) renderCategory(categoryLabel(slug), group, slugIndex === 0);
     });
   } else {
     // ФІКС: будь-яка категорія з фільтру, а не тільки lovestory / individual
