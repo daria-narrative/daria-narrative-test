@@ -164,6 +164,12 @@ header.header,
   color: #6f6a5e;
 }
 
+/* Перемикач всередині списку — під category-head, на всю ширину */
+#list .view-switcher {
+  grid-column: 1 / -1 !important;
+  margin: 0 0 12px !important;
+}
+
 /* === Кнопка Налаштувати вигляд — ЩЕ МЕНША === */
 .category-head {
   display: flex !important;
@@ -381,9 +387,6 @@ header.header,
   width: 100%;
   max-width: 100%;
 }
-#list.show-order .item-actions {
-  grid-template-columns: 36px 36px 1fr 1fr !important;
-}
 #list .item-actions a,
 #list .item-actions button {
   min-height: 42px;
@@ -419,9 +422,35 @@ header.header,
   content: none !important;
 }
 
+/* === РЕЖИМ НАЛАШТУВАТИ ВИГЛЯД: тільки назва + стрілки === */
+#list.show-order .shoot-meta {
+  display: none !important;
+}
+#list.show-order .btn-edit,
+#list.show-order .btn-preview,
+#list.show-order .btn-delete,
+#list.show-order .btn-danger {
+  display: none !important;
+}
+#list.show-order .item.shoot-card {
+  padding: 10px !important;
+  gap: 10px !important;
+  margin: 0 0 10px !important;
+}
+#list.show-order .item-body {
+  gap: 8px !important;
+  padding: 2px 0 !important;
+}
+#list.show-order .shoot-title {
+  font-size: 19px !important;
+}
+#list.view-phone.show-order .item-actions {
+  grid-template-columns: 36px 36px !important;
+}
+
 /* === 4. Видалити — оливкова, як на скріні === */
-#list .item-actions .btn-delete,
-#list .item-actions .btn-danger {
+#list:not(.show-order) .item-actions .btn-delete,
+#list:not(.show-order) .item-actions .btn-danger {
   grid-column: 1 / -1 !important;
   background: #a8b47e !important;
   border: 1px solid #a8b47e !important;
@@ -482,7 +511,7 @@ header.header,
   -webkit-line-clamp: 2 !important;
   -webkit-box-orient: vertical !important;
 }
-#list.view-desktop .shoot-meta {
+#list.view-desktop:not(.show-order) .shoot-meta {
   flex-wrap: wrap !important;
   white-space: normal !important;
   gap: 4px !important;
@@ -494,17 +523,11 @@ header.header,
   font-size: 9px !important;
   padding: 2px 6px !important;
 }
-#list.view-desktop .item-actions {
+#list.view-desktop:not(.show-order) .item-actions {
   grid-template-columns: 1fr 1fr !important;
 }
 #list.view-desktop.show-order .item-actions {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-}
-#list.view-desktop.show-order .item-actions .btn-edit {
-  grid-column: span 2 !important;
-}
-#list.view-desktop.show-order .item-actions .btn-preview {
-  grid-column: span 2 !important;
 }
 #list.view-desktop .item-actions a,
 #list.view-desktop .item-actions button {
@@ -515,6 +538,15 @@ header.header,
 }
 #list.view-desktop .item-actions .move-btn {
   font-size: 14px !important;
+}
+#list.view-desktop.show-order .shoot-meta {
+  display: none !important;
+}
+#list.view-desktop.show-order .shoot-title {
+  font-size: 12px !important;
+}
+#list.view-desktop.show-order .item-thumb {
+  height: 90px !important;
 }
 
 /* === НИЖНЯ ПАНЕЛЬ - ЯК НА IPHONE, ПЛАВАЮЧА ПІГУЛКА === */
@@ -723,6 +755,9 @@ header.header,
   #list.view-phone .item.shoot-card {
     margin: 0 0 18px !important;
   }
+  #list.view-phone.show-order .item.shoot-card {
+    margin: 0 0 10px !important;
+  }
   .gallery-top-title {
     font-size: 36px;
   }
@@ -740,6 +775,10 @@ header.header,
     width: 108px !important;
     height: 148px !important;
   }
+  #list.view-phone.show-order .item-thumb {
+    width: 72px !important;
+    height: 96px !important;
+  }
   .shoot-title {
     font-size: 19px;
   }
@@ -754,7 +793,7 @@ header.header,
     grid-template-columns: 1fr 1fr !important;
   }
   #list.view-phone.show-order .item-actions {
-    grid-template-columns: 36px 36px 1fr 1fr !important;
+    grid-template-columns: 36px 36px !important;
   }
   #save-order-bar {
     flex-direction: column;
@@ -766,9 +805,4 @@ header.header,
   #save-order-buttons button {
     flex: 1;
   }
-}
-/* Перемикач всередині списку — під category-head, на всю ширину */
-#list .view-switcher {
-  grid-column: 1 / -1 !important;
-  margin: 0 0 12px !important;
 }

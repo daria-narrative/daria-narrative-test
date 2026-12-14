@@ -60,7 +60,6 @@ function syncViewSwitcherVisibility() {
 function placeViewSwitcherUnderCategory() {
   if (!viewSwitcher || !list) return;
   if (!list.classList.contains("show-order")) return;
-  // Шукаємо той category-head, де натиснули кнопку, і ставимо перемикач одразу під ним
   let targetHead = null;
   if (activeCustomizeCategory) {
     const heads = list.querySelectorAll(".category-head");
@@ -249,7 +248,6 @@ async function loadPhotoshoots() {
     list.textContent = "Не вдалося завантажити: немає підключення до бази (supabaseClient). Перевір порядок скриптів в HTML.";
     return;
   }
-  // ВАЖЛИВО: перемикач лежить всередині #list, тому перед очисткою виносимо його назовні, щоб не видалити
   if (viewSwitcher && viewSwitcher.parentNode === list && list.parentNode) {
     list.parentNode.insertBefore(viewSwitcher, list);
   }
@@ -276,25 +274,34 @@ async function loadPhotoshoots() {
 }
 window.loadPhotoshoots = loadPhotoshoots;
 
-// --- Налаштувати вигляд = показати / сховати стрілки порядку + перемикач Телефон / Компʼютер ПІД ЦІЄЮ КАТЕГОРІЄЮ ---
+// --- Налаштувати вигляд = тільки назва + стрілки, перемикач під цією категорією ---
 function toggleCustomizeView(btn) {
   if (!list) return;
-  const show = list.classList.toggle("show-order");
+  let clickedCategory = null;
+  if (btn && btn.closest) {
+    const head = btn.closest(".category-head");
+    const h = head ? head.querySelector("h3") : null;
+    if (h) clickedCategory = h.textContent.replace(/\s\(\d+\)\s*$/, "");
+  }
+  const alreadyShow = list.classList.contains("show-order");
+  let show;
+  // Якщо режим вже ввімкнений і натиснули іншу категорію — не вимикаємо, а тільки переносимо перемикач
+  if (alreadyShow && clickedCategory && activeCustomizeCategory && clickedCategory !== activeCustomizeCategory) {
+    show = true;
+    activeCustomizeCategory = clickedCategory;
+  } else {
+    show = list.classList.toggle("show-order");
+    if (show) {
+      activeCustomizeCategory = clickedCategory;
+    } else {
+      activeCustomizeCategory = null;
+    }
+  }
   const allBtns = document.querySelectorAll(".customize-btn");
   for (let i = 0; i < allBtns.length; i++) {
     allBtns[i].classList.toggle("is-active", show);
   }
   if (btn) btn.classList.toggle("is-active", show);
-  // Запамʼятовуємо, під якою категорією натиснули
-  if (show && btn && btn.closest) {
-    const head = btn.closest(".category-head");
-    const h = head ? head.querySelector("h3") : null;
-    if (h) {
-      activeCustomizeCategory = h.textContent.replace(/\s\(\d+\)\s*$/, "");
-    }
-  } else if (!show) {
-    activeCustomizeCategory = null;
-  }
   syncViewSwitcherVisibility();
   placeViewSwitcherUnderCategory();
 }
@@ -353,7 +360,6 @@ function renderCategory(title, categoryItems) {
     const globalIndex = items.indexOf(item);
     const isDesktop = currentView === "desktop";
 
-    // Картка як на 2-му фото: БЕЗ ...
     const row = document.createElement("div");
     row.className = "item shoot-card";
 
@@ -366,12 +372,10 @@ function renderCategory(title, categoryItems) {
     const body = document.createElement("div");
     body.className = "item-body";
 
-    // Назва — в 1 рядок, без ...
     const name = document.createElement("strong");
     name.className = "shoot-title";
     name.textContent = (index + 1) + ". " + item.title;
 
-    // Мета: кількість фото + пігулка статусу — в 1 рядок
     const meta = document.createElement("div");
     meta.className = "shoot-meta";
 
@@ -391,7 +395,6 @@ function renderCategory(title, categoryItems) {
     meta.appendChild(dotSep);
     meta.appendChild(status);
 
-    // Кнопки — логіка та сама, іконки в CSS
     const actions = document.createElement("div");
     actions.className = "item-actions";
 
@@ -452,7 +455,6 @@ function renderCategory(title, categoryItems) {
 function renderList() {
   if (!list) return;
   const wasShowOrder = list.classList.contains("show-order");
-  // ВАЖЛИВО: перед innerHTML="" виносимо перемикач назовні, щоб не видалити його
   if (viewSwitcher && viewSwitcher.parentNode === list && list.parentNode) {
     list.parentNode.insertBefore(viewSwitcher, list);
   }
@@ -478,7 +480,6 @@ function renderList() {
     if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
     else renderCategory("Індивідуальні", individualItems);
   }
-  // Після перерендеру повертаємо перемикач під ту саму категорію
   placeViewSwitcherUnderCategory();
 }
 
