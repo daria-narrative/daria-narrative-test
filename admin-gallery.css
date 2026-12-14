@@ -767,3 +767,8 @@ header.header,
     flex: 1;
   }
 }
+/* Перемикач всередині списку — під category-head, на всю ширину */
+#list .view-switcher {
+  grid-column: 1 / -1 !important;
+  margin: 0 0 12px !important;
+}

@@ -7,6 +7,7 @@ let items = [];
 let hasUnsavedOrder = false;
 let currentFilter = "all";
 let currentView = "phone";
+let activeCustomizeCategory = null;
 try {
   const savedView = localStorage.getItem("admin-gallery-view");
   if (savedView === "phone" || savedView === "desktop") currentView = savedView;
@@ -55,6 +56,26 @@ function syncViewSwitcherVisibility() {
   if (!viewSwitcher || !list) return;
   const show = list.classList.contains("show-order");
   viewSwitcher.hidden = !show;
+}
+function placeViewSwitcherUnderCategory() {
+  if (!viewSwitcher || !list) return;
+  if (!list.classList.contains("show-order")) return;
+  // Шукаємо той category-head, де натиснули кнопку, і ставимо перемикач одразу під ним
+  let targetHead = null;
+  if (activeCustomizeCategory) {
+    const heads = list.querySelectorAll(".category-head");
+    for (let i = 0; i < heads.length; i++) {
+      const h = heads[i].querySelector("h3");
+      if (h && h.textContent.indexOf(activeCustomizeCategory) === 0) {
+        targetHead = heads[i];
+        break;
+      }
+    }
+  }
+  if (!targetHead) targetHead = list.querySelector(".category-head");
+  if (targetHead && targetHead.parentNode) {
+    targetHead.parentNode.insertBefore(viewSwitcher, targetHead.nextSibling);
+  }
 }
 
 // --- ВЕРХ: Ваші зйомки ---
@@ -228,6 +249,10 @@ async function loadPhotoshoots() {
     list.textContent = "Не вдалося завантажити: немає підключення до бази (supabaseClient). Перевір порядок скриптів в HTML.";
     return;
   }
+  // ВАЖЛИВО: перемикач лежить всередині #list, тому перед очисткою виносимо його назовні, щоб не видалити
+  if (viewSwitcher && viewSwitcher.parentNode === list && list.parentNode) {
+    list.parentNode.insertBefore(viewSwitcher, list);
+  }
   list.textContent = "Завантаження…";
   try {
     const res = await supabaseClient
@@ -251,7 +276,7 @@ async function loadPhotoshoots() {
 }
 window.loadPhotoshoots = loadPhotoshoots;
 
-// --- Налаштувати вигляд = показати / сховати стрілки порядку + перемикач Телефон / Компʼютер ---
+// --- Налаштувати вигляд = показати / сховати стрілки порядку + перемикач Телефон / Компʼютер ПІД ЦІЄЮ КАТЕГОРІЄЮ ---
 function toggleCustomizeView(btn) {
   if (!list) return;
   const show = list.classList.toggle("show-order");
@@ -260,7 +285,18 @@ function toggleCustomizeView(btn) {
     allBtns[i].classList.toggle("is-active", show);
   }
   if (btn) btn.classList.toggle("is-active", show);
+  // Запамʼятовуємо, під якою категорією натиснули
+  if (show && btn && btn.closest) {
+    const head = btn.closest(".category-head");
+    const h = head ? head.querySelector("h3") : null;
+    if (h) {
+      activeCustomizeCategory = h.textContent.replace(/\s\(\d+\)\s*$/, "");
+    }
+  } else if (!show) {
+    activeCustomizeCategory = null;
+  }
   syncViewSwitcherVisibility();
+  placeViewSwitcherUnderCategory();
 }
 
 function makeMoveBtn(text, disabled, onClick) {
@@ -416,6 +452,10 @@ function renderCategory(title, categoryItems) {
 function renderList() {
   if (!list) return;
   const wasShowOrder = list.classList.contains("show-order");
+  // ВАЖЛИВО: перед innerHTML="" виносимо перемикач назовні, щоб не видалити його
+  if (viewSwitcher && viewSwitcher.parentNode === list && list.parentNode) {
+    list.parentNode.insertBefore(viewSwitcher, list);
+  }
   list.innerHTML = "";
   if (wasShowOrder) list.classList.add("show-order");
   applyView(currentView);
@@ -438,6 +478,8 @@ function renderList() {
     if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
     else renderCategory("Індивідуальні", individualItems);
   }
+  // Після перерендеру повертаємо перемикач під ту саму категорію
+  placeViewSwitcherUnderCategory();
 }
 
 function movePhotoshoot(globalIndex, step, category) {
