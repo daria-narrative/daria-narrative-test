@@ -19,8 +19,8 @@
     .hidden { display: none !important; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
-  <script src="public-supabase.js" defer></script>
-  <script src="series.js" defer></script>
+  <script src="public-supabase.js?v=2" defer></script>
+  <script src="series.js?v=3" defer></script>
 </head>
 <body>
 
@@ -64,7 +64,8 @@
   <!-- ОСНОВНА ГАЛЕРЕЯ СЕРІЇ -->
   <main class="series-view-main">
     <div id="series-loading">Завантаження...</div>
-    <p id="series-error" class="hidden">Фотосесію не знайдено.</p>
+    <!-- ФІКС: прибрали class="hidden", бо !important перебивав JS і помилку ніколи не було видно -->
+    <p id="series-error" style="display:none;">Фотосесію не знайдено.</p>
     <div id="photo-feed" class="photo-feed"></div>
   </main>
 
@@ -96,7 +97,7 @@
   </footer>
 
   <!-- СКРИПТ -->
-  <script src="portfolio.js"></script>
+  <script src="portfolio.js?v=2"></script>
 
 </body>
 </html>

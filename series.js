@@ -1,5 +1,3 @@
-const db = publicDb;
-
 const loadingEl = document.getElementById("series-loading");
 const errorEl = document.getElementById("series-error");
 const feedEl = document.getElementById("photo-feed");
@@ -13,7 +11,27 @@ const btnNext = document.getElementById("lightboxNext");
 let images = [];
 let currentIndex = 0;
 
+// ФІКС: не падаємо на першому рядку, якщо publicDb ще нема —
+// беремо будь-який доступний клієнт, а якщо нема жодного — показуємо помилку, а не зависаємо
+function getDb() {
+  return window.publicDb || window.supabaseClient || window.supabase || null;
+}
+
+function hideLoading() {
+  if (loadingEl) loadingEl.style.display = "none";
+}
+
+function showError(text) {
+  hideLoading();
+  if (errorEl) {
+    if (text) errorEl.textContent = text;
+    errorEl.style.display = "block";
+  }
+  if (feedEl) feedEl.innerHTML = "";
+}
+
 function openLightbox(index) {
+  if (!images.length || !lightbox || !lightboxImg) return;
   currentIndex = index;
   lightboxImg.src = images[currentIndex];
   lightbox.classList.add("active");
@@ -21,76 +39,112 @@ function openLightbox(index) {
 }
 
 function closeLightbox() {
+  if (!lightbox) return;
   lightbox.classList.remove("active");
   document.body.style.overflow = "";
 }
 
 function showNext(step) {
-  if (!images.length) return;
+  if (!images.length || !lightboxImg) return;
   currentIndex = (currentIndex + step + images.length) % images.length;
   lightboxImg.src = images[currentIndex];
 }
 
-btnClose.addEventListener("click", closeLightbox);
-btnPrev.addEventListener("click", (e) => { e.stopPropagation(); showNext(-1); });
-btnNext.addEventListener("click", (e) => { e.stopPropagation(); showNext(1); });
-lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+if (btnClose) btnClose.addEventListener("click", closeLightbox);
+if (btnPrev) btnPrev.addEventListener("click", (e) => { e.stopPropagation(); showNext(-1); });
+if (btnNext) btnNext.addEventListener("click", (e) => { e.stopPropagation(); showNext(1); });
+if (lightbox) lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
 document.addEventListener("keydown", (e) => {
-  if (!lightbox.classList.contains("active")) return;
+  if (!lightbox || !lightbox.classList.contains("active")) return;
   if (e.key === "Escape") closeLightbox();
   if (e.key === "ArrowLeft") showNext(-1);
   if (e.key === "ArrowRight") showNext(1);
 });
 
 async function loadSeries() {
-  // На старті ховаємо помилку одразу, щоб вона не мигала
-  errorEl.style.display = "none";
+  try {
+    if (errorEl) errorEl.style.display = "none";
 
-  const id = new URLSearchParams(window.location.search).get("id");
-  if (!id) {
-    loadingEl.style.display = "none";
-    errorEl.style.display = "block";
-    return;
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) {
+      showError("Зйомку не знайдено: немає id в посиланні.");
+      return;
+    }
+
+    const db = getDb();
+    if (!db) {
+      showError("Не вдалося підключитися до бази. Перевір підключення Supabase в series.html.");
+      return;
+    }
+
+    // 1. Спочатку пробуємо опубліковану, як і було
+    let res = await db
+      .from("photoshoots")
+      .select("*")
+      .eq("id", id)
+      .eq("status", "published")
+      .maybeSingle();
+
+    // 2. ФІКС: якщо не знайшли як published — пробуємо без фільтру статусу.
+    // Це рятує Перегляд чернетки з адмінки і випадок, коли id в базі число, а в посиланні рядок
+    if ((!res || res.error || !res.data) && !isNaN(Number(id))) {
+      const res2 = await db
+        .from("photoshoots")
+        .select("*")
+        .eq("id", Number(id))
+        .maybeSingle();
+      if (res2 && !res2.error && res2.data) res = res2;
+    }
+    if (!res || !res.data) {
+      const res3 = await db
+        .from("photoshoots")
+        .select("*")
+        .eq("id", id)
+        .maybeSingle();
+      if (res3 && !res3.error && res3.data) res = res3;
+    }
+
+    if (!res || res.error || !res.data) {
+      showError("Зйомку не знайдено або вона ще не опублікована.");
+      return;
+    }
+
+    const data = res.data;
+    document.title = `daria.narrative — ${data.title}`;
+
+    // Тільки фото з галереї. Обкладинка більше не додається сюди автоматично —
+    // вона лишається тільки на картці серії в lovestory.html / individual.html
+    images = [];
+    if (Array.isArray(data.images)) images.push(...data.images);
+
+    if (feedEl) {
+      feedEl.innerHTML = "";
+      images.forEach((url, index) => {
+        if (!url) return;
+        const item = document.createElement("div");
+        item.className = "photo-item";
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = `${data.title} — фото ${index + 1}`;
+        img.loading = "lazy";
+        img.addEventListener("click", () => openLightbox(index));
+
+        item.appendChild(img);
+        feedEl.appendChild(item);
+      });
+      if (!images.length) {
+        feedEl.innerHTML = "<p>У цій зйомці поки немає фото.</p>";
+      }
+    }
+
+    // Галерея завантажилася — ховаємо "Завантаження..."
+    hideLoading();
+    if (errorEl) errorEl.style.display = "none";
+  } catch (err) {
+    // ФІКС: будь-яка помилка більше не лишає вічне "Завантаження..."
+    showError("Не вдалося завантажити: " + (err && err.message ? err.message : err));
   }
-
-  const { data, error } = await db
-    .from("photoshoots")
-    .select("*")
-    .eq("id", id)
-    .eq("status", "published")
-    .single();
-
-  if (error || !data) {
-    loadingEl.style.display = "none";
-    errorEl.style.display = "block";
-    return;
-  }
-
-  document.title = `daria.narrative — ${data.title}`;
-
-  // Тільки фото з галереї. Обкладинка більше не додається сюди автоматично —
-  // вона лишається тільки на картці серії в lovestory.html / individual.html
-  images = [];
-  if (Array.isArray(data.images)) images.push(...data.images);
-
-  feedEl.innerHTML = "";
-  images.forEach((url, index) => {
-    const item = document.createElement("div");
-    item.className = "photo-item";
-
-    const img = document.createElement("img");
-    img.src = url;
-    img.alt = `${data.title} — фото ${index + 1}`;
-    img.loading = "lazy";
-    img.addEventListener("click", () => openLightbox(index));
-
-    item.appendChild(img);
-    feedEl.appendChild(item);
-  });
-
-  // Галерея завантажилася — ховаємо "Завантаження..."
-  loadingEl.style.display = "none";
-  errorEl.style.display = "none";
 }
 
 loadSeries();
