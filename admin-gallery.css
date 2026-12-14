@@ -595,3 +595,50 @@ header.header,
     flex: 1;
   }
 }
+/* === ІКОНКИ ЯК НА 2-МУ СКРІНІ === */
+
+/* Жирний заголовок фільтра */
+#filter-bar label {
+  font-weight: 700 !important;
+}
+
+/* Фільтр - одна стрілка вниз */
+#category-filter {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding-right: 44px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23333' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+}
+
+/* Іконка фото перед кількістю */
+.shoot-count::before {
+  content: "▣";
+  display: inline-block;
+  margin-right: 6px;
+  font-size: 16px;
+  vertical-align: -1px;
+}
+
+/* Іконки в кнопках */
+#list .item-actions .btn-edit::before {
+  content: "✎";
+  margin-right: 7px;
+  font-size: 16px;
+}
+#list .item-actions .btn-preview::before {
+  content: "◎";
+  margin-right: 7px;
+  font-size: 17px;
+}
+#list .item-actions .btn-delete::before {
+  content: "🗑";
+  margin-right: 7px;
+  font-size: 16px;
+}
+
+/* Плюс в кнопці Додати - з відступом */
+.gallery-add-btn {
+  letter-spacing: 0.2px;
+}
