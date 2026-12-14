@@ -11,21 +11,6 @@ if (refreshBtn) refreshBtn.style.display = "none";
 const topNavEl = document.getElementById("admin-nav");
 if (topNavEl) topNavEl.style.display = "none";
 
-function hideAllSeriesBlock() {
-  if (refreshBtn) refreshBtn.style.display = "none";
-  const heads = document.querySelectorAll("h1, h2, h3");
-  for (let i = 0; i < heads.length; i++) {
-    if (heads[i].textContent.trim() === "Всі серії") {
-      const wrap = heads[i].closest("div");
-      if (wrap) wrap.style.display = "none";
-      else heads[i].style.display = "none";
-    }
-  }
-}
-hideAllSeriesBlock();
-setTimeout(hideAllSeriesBlock, 500);
-setTimeout(hideAllSeriesBlock, 1500);
-
 // Прибираємо тільки старий док, НИЖНЮ ПАНЕЛЬ З HTML НЕ ЧІПАЄМО
 const oldAdd = document.getElementById("add-shoot-wrap");
 if (oldAdd) oldAdd.remove();
@@ -243,7 +228,41 @@ function getStoragePath(url) {
   return decodeURIComponent(url.split(marker)[1]);
 }
 
-// --- НОВЕ: Налаштувати вигляд = показати / сховати стрілки порядку ---
+// --- ВИПРАВЛЕНО: повернуто loadPhotoshoots, якої не було в файлі ---
+async function loadPhotoshoots() {
+  if (hasUnsavedOrder) {
+    const ok = confirm("У тебе є незбережені зміни порядку. Завантажити заново і втратити їх?");
+    if (!ok) return;
+  }
+  if (!list) return;
+  if (typeof supabaseClient === "undefined" || !supabaseClient) {
+    list.textContent = "Не вдалося завантажити: немає підключення до бази (supabaseClient). Перевір порядок скриптів в HTML.";
+    return;
+  }
+  list.textContent = "Завантаження…";
+  try {
+    const res = await supabaseClient
+      .from(TABLE)
+      .select("*")
+      .order("category", { ascending: true })
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (res.error) {
+      list.textContent = "Не вдалося завантажити: " + res.error.message;
+      return;
+    }
+    items = res.data || [];
+    hasUnsavedOrder = false;
+    showSaveBar("hide");
+    renderList();
+  } catch (err) {
+    list.textContent = "Не вдалося завантажити: " + (err.message || err);
+  }
+}
+window.loadPhotoshoots = loadPhotoshoots;
+
+// --- Налаштувати вигляд = показати / сховати стрілки порядку ---
 function toggleCustomizeView(btn) {
   if (!list) return;
   const show = list.classList.toggle("show-order");
@@ -467,20 +486,7 @@ async function saveOrder() {
 async function cancelOrder() {
   hasUnsavedOrder = false;
   showSaveBar("hide");
-  if (!list) return;
-  list.textContent = "Завантаження…";
-  const res = await supabaseClient
-    .from(TABLE)
-    .select("*")
-    .order("category", { ascending: true })
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: false });
-  if (res.error) {
-    list.textContent = "Не вдалося завантажити: " + res.error.message;
-    return;
-  }
-  items = res.data || [];
-  renderList();
+  await loadPhotoshoots();
 }
 
 async function deletePhotoshoot(item) {
@@ -505,19 +511,13 @@ if (refreshBtn) refreshBtn.addEventListener("click", loadPhotoshoots);
 // СТАРТ: один раз, з таймаутом, без повторного зависання
 (async function() {
   try {
-    let session = null;
     if (typeof requireAdmin === "function") {
-      session = await Promise.race([
+      await Promise.race([
         requireAdmin(),
         new Promise(function(resolve) { setTimeout(function() { resolve("TIMEOUT"); }, 5000); })
       ]);
     }
-    if (!list) return;
-    if (session && session !== "TIMEOUT") {
-      await loadPhotoshoots();
-    } else {
-      await loadPhotoshoots();
-    }
+    await loadPhotoshoots();
   } catch (err) {
     if (list) list.textContent = "Помилка: " + (err.message || err);
   }

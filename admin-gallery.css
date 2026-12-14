@@ -167,15 +167,20 @@
     font-size: 16px;
   }
 
-  /* Кнопки — 5 штук: 1-й ряд ↑ ↓ Редагувати Перегляд, 2-й ряд Видалити на всю ширину */
+  /* Кнопки — коли стрілки сховані: 2 в ряд, коли показані: ↑ ↓ Редагувати Перегляд / Видалити */
   #list .item-actions,
   .item > div:last-child {
     width: 100%;
     max-width: 100%;
     display: grid;
-    grid-template-columns: 44px 44px 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
     justify-content: stretch;
+  }
+
+  #list.show-order .item-actions,
+  #list.show-order .item > div:last-child {
+    grid-template-columns: 44px 44px 1fr 1fr;
   }
 
   #list .item-actions a,
@@ -192,7 +197,7 @@
     justify-content: center;
   }
 
-  /* Видалити — 5-та кнопка — на всю ширину в 2-му ряду, щоб не обрізалась */
+  /* Видалити — на всю ширину в 2-му ряду, щоб не обрізалась */
   #list .item-actions .btn-danger,
   .item > div:last-child .btn-danger {
     grid-column: 1 / -1;
@@ -225,7 +230,7 @@ body { padding-bottom: 96px !important; }
   box-shadow: none !important;
 }
 
-/* === ВИПРАВЛЕНО: ВЕРХ ПРИБРАНО — ні лого daria.narrative, ні значка акаунта === */
+/* === ВЕРХ ПРИБРАНО: ні лого, ні значка акаунта === */
 .header,
 header.header,
 .brand,
@@ -261,12 +266,6 @@ header.header,
   border: none !important;
   border-bottom: 1px solid #eee !important;
   box-shadow: none !important;
-}
-
-#list h3 {
-  border: none !important;
-  border-bottom: 1px solid #eee !important;
-  padding-bottom: 10px !important;
 }
 
 /* === НИЖНЯ ПАНЕЛЬ - ЯК НА IPHONE, ПЛАВАЮЧА ПІГУЛКА === */
@@ -417,7 +416,7 @@ header.header,
 .icon-analytics .b2 { height: 13px; }
 .icon-analytics .b3 { height: 19px; }
 
-/* --- Іконка НАЛАШТУВАННЯ - НОВА: повзунки як на iPhone, без шестерні --- */
+/* --- Іконка НАЛАШТУВАННЯ - повзунки як на iPhone, без шестерні --- */
 .icon-settings {
   flex-direction: column;
   align-items: stretch;
@@ -467,15 +466,20 @@ header.header,
 .gear-dot {
   display: none !important;
 }
+
 /* === Кнопка Налаштувати вигляд — як на скріні, справа від заголовка === */
 .category-head {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
   gap: 12px !important;
+  border-bottom: 1px solid #eee !important;
+  padding-bottom: 10px !important;
+  margin: 24px 0 8px !important;
 }
 
-.category-head h3 {
+/* ВИПРАВЛЕНО: сильніше правило, ніж #list h3 — інакше лишається друга лінія */
+#list .category-head h3 {
   margin: 0 !important;
   border: none !important;
   padding: 0 !important;
@@ -527,28 +531,6 @@ header.header,
   justify-content: center;
 }
 
-/* Верх лишається прибраним: ні лого, ні значка акаунта */
-.header,
-header.header,
-.brand,
-.brand-title,
-.brand-logo,
-.profile-btn,
-.profile-head,
-.profile-shoulders,
-.account-btn,
-.account-icon,
-.subtitle {
-  display: none !important;
-  visibility: hidden !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
-}
-
-/* Коли стрілки скриті — на телефоні кнопки стають 2 в ряд, а не 4 */
 @media (max-width: 600px) {
   .category-head h3 {
     font-size: 17px !important;
