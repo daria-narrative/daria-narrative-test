@@ -667,3 +667,29 @@ header.header,
     flex: 1;
   }
 }
+/* === ФІКС: прибираємо зламані іконки, лишаємо чистий текст === */
+.shoot-count::before,
+.shoot-count::after,
+#list .item-actions .btn-edit::before,
+#list .item-actions .btn-edit::after,
+#list .item-actions .btn-preview::before,
+#list .item-actions .btn-preview::after,
+#list .item-actions .btn-delete::before,
+#list .item-actions .btn-delete::after {
+  display: none !important;
+  content: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  background: none !important;
+}
+
+.shoot-count {
+  gap: 0 !important;
+}
+
+#list .item-actions a,
+#list .item-actions button {
+  gap: 0 !important;
+}
