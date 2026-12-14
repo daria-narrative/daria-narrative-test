@@ -5,23 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Галерея — daria.narrative</title>
   <link rel="stylesheet" href="admin.css?v=2">
-  <link rel="stylesheet" href="admin-gallery.css?v=5">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
-  <script src="admin-supabase.js" defer></script>
-  <script src="admin-auth.js" defer></script>
-  <script src="admin-gallery.js?v=5" defer></script>
+  <link rel="stylesheet" href="admin-gallery.css?v=6">
 </head>
 <body>
   <main class="container">
-    <header class="header">
-      <h1 class="brand-title">daria.narrative</h1>
-      <!-- ЗНАЧОК ПРОФІЛЮ - без фото, малюємо CSS -->
-      <a href="admin-settings.html" class="profile-btn" aria-label="Профіль">
-        <span class="profile-head"></span>
-        <span class="profile-shoulders"></span>
-      </a>
-    </header>
-
     <section class="card">
       <div id="list">Завантаження...</div>
     </section>
@@ -46,5 +33,11 @@
       <span>Налаштування</span>
     </a>
   </nav>
+
+  <!-- СКРИПТИ В КІНЦІ, БЕЗ defer, В ЦЬОМУ ПОРЯДКУ -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+  <script src="admin-supabase.js"></script>
+  <script src="admin-auth.js"></script>
+  <script src="admin-gallery.js?v=6"></script>
 </body>
 </html>
