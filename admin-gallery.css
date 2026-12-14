@@ -229,7 +229,7 @@ header.header,
   justify-content: center;
 }
 
-/* === 2. КАРТКА як на скріні === */
+/* === 2. КАРТКА — ВИГЛЯД ТЕЛЕФОН === */
 #list .item.shoot-card {
   display: flex !important;
   align-items: stretch !important;
@@ -283,7 +283,7 @@ header.header,
   visibility: hidden !important;
 }
 
-/* === 3. Мета === */
+/* === 3. Мета — ВИГЛЯД ТЕЛЕФОН: в 1 рядок === */
 .shoot-meta {
   display: flex !important;
   align-items: center !important;
@@ -368,7 +368,7 @@ header.header,
   background: #e57373;
 }
 
-/* Кнопки в картці */
+/* Кнопки в картці — ВИГЛЯД ТЕЛЕФОН: в 1 рядок */
 #list .item-actions {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
@@ -464,7 +464,7 @@ header.header,
   gap: 8px;
 }
 
-/* === ВИГЛЯД: Телефон = 1 колонка, Компʼютер = ЗАВЖДИ 3 колонки, ВСІ КАРТКИ ОДНАКОВІ, РІВНІ ВІДСТУПИ === */
+/* === ВИГЛЯД КОМПʼЮТЕР: ЗАВЖДИ 3 колонки, НІЧОГО НЕ ЗЛИПАЄТЬСЯ === */
 #list.view-phone {
   display: block !important;
 }
@@ -513,26 +513,35 @@ header.header,
   height: 30px !important;
   margin-bottom: 4px !important;
 }
+/* ФІКС: мета в 2 рядки — фото окремо, статус окремо */
 #list.view-desktop:not(.show-order) .shoot-meta {
-  flex-wrap: nowrap !important;
-  white-space: nowrap !important;
-  gap: 3px !important;
-  min-height: 20px !important;
-  height: 20px !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  flex-wrap: wrap !important;
+  white-space: normal !important;
+  gap: 4px !important;
+  min-height: 40px !important;
+  height: 40px !important;
   margin-bottom: 6px !important;
   overflow: hidden !important;
 }
 #list.view-desktop .shoot-count {
-  font-size: 10px !important;
+  font-size: 11px !important;
+  line-height: 1.2 !important;
 }
 #list.view-desktop .shoot-status {
-  font-size: 8px !important;
-  padding: 2px 5px !important;
+  font-size: 9px !important;
+  padding: 3px 7px !important;
 }
+/* ФІКС: кнопки одна під одною, на всю ширину картки */
 #list.view-desktop:not(.show-order) .item-actions {
-  grid-template-columns: 1fr 1fr !important;
+  grid-template-columns: 1fr !important;
   gap: 5px !important;
   margin-top: auto !important;
+}
+#list.view-desktop:not(.show-order) .item-actions .btn-delete,
+#list.view-desktop:not(.show-order) .item-actions .btn-danger {
+  grid-column: 1 !important;
 }
 #list.view-desktop.show-order .item-actions {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -543,11 +552,11 @@ header.header,
 #list.view-desktop .item-actions button {
   min-height: 32px !important;
   height: 32px !important;
-  font-size: 10px !important;
+  font-size: 12px !important;
   line-height: 1.1 !important;
-  padding: 5px 1px !important;
-  border-radius: 7px !important;
-  white-space: normal !important;
+  padding: 6px 4px !important;
+  border-radius: 8px !important;
+  white-space: nowrap !important;
   text-align: center !important;
 }
 #list.view-desktop .item-actions .move-btn {
@@ -755,7 +764,7 @@ header.header,
   display: none !important;
 }
 
-/* Компʼютер: тепер колонками керує тільки перемикач — БЕЗ зміни gap */
+/* Компʼютер: тепер колонками керує тільки перемикач */
 @media (min-width: 701px) {
   #list.view-phone {
     display: block !important;
@@ -764,6 +773,19 @@ header.header,
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 12px !important;
+  }
+  #list.view-desktop:not(.show-order) .item-actions {
+    grid-template-columns: 1fr 1fr !important;
+  }
+  #list.view-desktop:not(.show-order) .item-actions .btn-delete,
+  #list.view-desktop:not(.show-order) .item-actions .btn-danger {
+    grid-column: 1 / -1 !important;
+  }
+  #list.view-desktop:not(.show-order) .shoot-meta {
+    flex-direction: row !important;
+    align-items: center !important;
+    min-height: 20px !important;
+    height: 20px !important;
   }
   #list .category-head {
     grid-column: 1 / -1;
@@ -811,7 +833,6 @@ header.header,
   #list.view-phone.show-order .item-actions {
     grid-template-columns: 36px 36px !important;
   }
-  /* ВАЖЛИВО: на вузькому екрані вигляд Компʼютер ЛИШАЄТЬСЯ 3 колонки, ніяких 2 */
   #list.view-desktop {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 6px !important;
