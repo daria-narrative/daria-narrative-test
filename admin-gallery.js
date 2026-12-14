@@ -246,6 +246,8 @@ function showSaveBar(mode) {
 }
 
 function categoryLabel(category) {
+  const found = categories.find(function(c) { return c.slug === category; });
+  if (found) return found.title;
   return category === "lovestory" ? "Love Story" : "Індивідуальна зйомка";
 }
 
@@ -256,6 +258,7 @@ function getStoragePath(url) {
   return decodeURIComponent(url.split(marker)[1]);
 }
 
+// --- КАТЕГОРІЇ: з таблиці, а якщо порожньо — зі зйомок (як в portfolio.js) ---
 async function loadCategories() {
   if (typeof supabaseClient === "undefined" || !supabaseClient) return;
   const res = await supabaseClient
@@ -263,7 +266,51 @@ async function loadCategories() {
     .select("*")
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
-  if (!res.error && res.data) categories = res.data;
+  if (!res.error && res.data && res.data.length > 0) {
+    categories = res.data;
+    return;
+  }
+
+  // Fallback: таблиця categories ще порожня — збираємо категорії зі зйомок
+  const seen = {};
+  const fallback = [];
+  (items || []).forEach(function(s) {
+    if (!s.category || seen[s.category]) return;
+    seen[s.category] = true;
+    fallback.push({
+      id: "fallback-" + s.category,
+      slug: s.category,
+      title: s.category === "lovestory" ? "Love Story" : s.category === "individual" ? "Індивідуальна зйомка" : s.category,
+      cover_url: s.cover_url || "",
+      sort_order: fallback.length + 1,
+      is_fallback: true
+    });
+  });
+  categories = fallback;
+}
+
+// Якщо категорія ще тільки fallback (її нема в базі) — створюємо її в базі,
+// щоб Змінити назву / Змінити фото / Зберегти порядок реально спрацювали
+async function ensureRealCategory(cat) {
+  if (!cat.is_fallback) return cat;
+  const res = await supabaseClient
+    .from(CATEGORIES_TABLE)
+    .insert([{ slug: cat.slug, title: cat.title, cover_url: cat.cover_url || "", sort_order: cat.sort_order || 1 }])
+    .select()
+    .single();
+  if (res.error) {
+    // Якщо така категорія вже зʼявилась в базі (наприклад, створили з іншого місця) — беремо її
+    const existing = await supabaseClient.from(CATEGORIES_TABLE).select("*").eq("slug", cat.slug).maybeSingle();
+    if (existing.data) {
+      const idx = categories.indexOf(cat);
+      if (idx !== -1) categories[idx] = existing.data;
+      return existing.data;
+    }
+    throw res.error;
+  }
+  const idx = categories.indexOf(cat);
+  if (idx !== -1) categories[idx] = res.data;
+  return res.data;
 }
 
 async function loadPhotoshoots() {
@@ -626,10 +673,15 @@ async function editCategory(cat) {
   if (newTitle === null) return;
   const title = newTitle.trim();
   if (!title) return;
-  const res = await supabaseClient.from(CATEGORIES_TABLE).update({ title: title }).eq("id", cat.id);
-  if (res.error) { alert("Не вдалося: " + res.error.message); return; }
-  cat.title = title;
-  renderList();
+  try {
+    const realCat = await ensureRealCategory(cat);
+    const res = await supabaseClient.from(CATEGORIES_TABLE).update({ title: title }).eq("id", realCat.id);
+    if (res.error) throw res.error;
+    realCat.title = title;
+    renderList();
+  } catch (err) {
+    alert("Не вдалося: " + (err.message || err));
+  }
 }
 
 async function changeCategoryCover(cat) {
@@ -639,20 +691,29 @@ async function changeCategoryCover(cat) {
   input.addEventListener("change", async function() {
     const file = input.files && input.files[0];
     if (!file) return;
-    const fileName = "category-" + cat.slug + "-" + Date.now() + "-" + file.name;
-    const up = await supabaseClient.storage.from(BUCKET).upload(fileName, file);
-    if (up.error) { alert("Не вдалося завантажити фото: " + up.error.message); return; }
-    const pub = supabaseClient.storage.from(BUCKET).getPublicUrl(fileName);
-    const url = pub.data.publicUrl;
-    const res = await supabaseClient.from(CATEGORIES_TABLE).update({ cover_url: url }).eq("id", cat.id);
-    if (res.error) { alert("Не вдалося: " + res.error.message); return; }
-    cat.cover_url = url;
-    renderList();
+    try {
+      const realCat = await ensureRealCategory(cat);
+      const fileName = "category-" + realCat.slug + "-" + Date.now() + "-" + file.name;
+      const up = await supabaseClient.storage.from(BUCKET).upload(fileName, file);
+      if (up.error) throw up.error;
+      const pub = supabaseClient.storage.from(BUCKET).getPublicUrl(fileName);
+      const url = pub.data.publicUrl;
+      const res = await supabaseClient.from(CATEGORIES_TABLE).update({ cover_url: url }).eq("id", realCat.id);
+      if (res.error) throw res.error;
+      realCat.cover_url = url;
+      renderList();
+    } catch (err) {
+      alert("Не вдалося: " + (err.message || err));
+    }
   });
   input.click();
 }
 
 async function deleteCategory(cat) {
+  if (cat.is_fallback) {
+    alert("Ця категорія ще не збережена в базі — вона зібрана зі зйомок. Щоб прибрати її з Портфоліо, видали або перенеси всі зйомки цієї категорії.");
+    return;
+  }
   const ok = confirm("Видалити категорію «" + cat.title + "»? Зйомки всередині НЕ видаляться.");
   if (!ok) return;
   const res = await supabaseClient.from(CATEGORIES_TABLE).delete().eq("id", cat.id);
@@ -697,18 +758,19 @@ function renderList() {
     return;
   }
 
-  const lovestoryItems = items.filter(function(i) { return i.category === "lovestory"; });
-  const individualItems = items.filter(function(i) { return i.category === "individual"; });
-
   if (currentFilter === "all") {
-    renderCategory("Love Story", lovestoryItems);
-    renderCategory("Індивідуальні", individualItems);
-  } else if (currentFilter === "lovestory") {
-    if (!lovestoryItems.length) list.textContent = "Поки що немає Love Story.";
-    else renderCategory("Love Story", lovestoryItems);
-  } else if (currentFilter === "individual") {
-    if (!individualItems.length) list.textContent = "Поки що немає Індивідуальних.";
-    else renderCategory("Індивідуальні", individualItems);
+    // Кожна категорія — своєю групою, в порядку Портфоліо, а не все в Індивідуальні
+    const slugsInOrder = [];
+    categories.forEach(function(c) { if (!slugsInOrder.includes(c.slug)) slugsInOrder.push(c.slug); });
+    items.forEach(function(i) { if (i.category && !slugsInOrder.includes(i.category)) slugsInOrder.push(i.category); });
+    slugsInOrder.forEach(function(slug) {
+      const group = items.filter(function(i) { return i.category === slug; });
+      if (group.length) renderCategory(categoryLabel(slug), group);
+    });
+  } else if (currentFilter === "lovestory" || currentFilter === "individual") {
+    const group = items.filter(function(i) { return i.category === currentFilter; });
+    if (!group.length) list.textContent = "Поки що немає зйомок в цій категорії.";
+    else renderCategory(categoryLabel(currentFilter), group);
   }
   placeViewSwitcherUnderCategory();
 }
@@ -763,7 +825,8 @@ async function saveOrder() {
 
     if (hasUnsavedCategoryOrder) {
       for (let i = 0; i < categories.length; i++) {
-        const res = await supabaseClient.from(CATEGORIES_TABLE).update({ sort_order: i + 1 }).eq("id", categories[i].id);
+        const realCat = await ensureRealCategory(categories[i]);
+        const res = await supabaseClient.from(CATEGORIES_TABLE).update({ sort_order: i + 1 }).eq("id", realCat.id);
         if (res.error) throw res.error;
       }
     }
