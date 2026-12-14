@@ -168,7 +168,7 @@ header.header,
   margin: 0 0 8px !important;
 }
 
-/* === Кнопка Налаштувати вигляд === */
+/* === Кнопка Налаштувати вигляд — КОЛЬОРИ ВИПРАВЛЕНО === */
 .category-head {
   display: flex !important;
   align-items: center !important;
@@ -187,29 +187,34 @@ header.header,
   font-weight: 500;
   color: #1c1c1c;
 }
+/* Не натиснуто: біла прозора */
 .customize-btn {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: #fff;
-  border: 1px solid #e3e3e3;
+  background: rgba(255, 255, 255, 0.6) !important;
+  border: 1px solid #e3e3e3 !important;
   border-radius: 8px;
   padding: 5px 7px;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 10px;
   font-weight: 500;
-  color: #2b2b2b;
+  color: #2b2b2b !important;
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.customize-btn:active {
-  background: #f7f7f5;
-}
+/* Натиснуто: ніжна світло-оливкова, в тон Опубліковано */
 .customize-btn.is-active {
+  background: #f3f5e6 !important;
   border-color: #8f9a5a !important;
-  color: #8f9a5a !important;
+  color: #5a6330 !important;
+}
+/* Момент натискання: теж світло-оливковий, не сірий */
+.customize-btn:active {
+  background: #eef1dc !important;
 }
 .customize-icon {
   display: flex;
