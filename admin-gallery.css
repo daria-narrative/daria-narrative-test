@@ -513,27 +513,35 @@ header.header,
   height: 30px !important;
   margin-bottom: 4px !important;
 }
-/* ФІКС: мета в 2 рядки — фото окремо, статус окремо */
+/* ФІКС: мета рівно 2 рядки, без зайвої крапки • */
 #list.view-desktop:not(.show-order) .shoot-meta {
   flex-direction: column !important;
   align-items: flex-start !important;
-  flex-wrap: wrap !important;
+  flex-wrap: nowrap !important;
   white-space: normal !important;
   gap: 4px !important;
-  min-height: 40px !important;
-  height: 40px !important;
+  min-height: 38px !important;
+  height: 38px !important;
   margin-bottom: 6px !important;
-  overflow: hidden !important;
+  overflow: visible !important;
+}
+#list.view-desktop .shoot-sep {
+  display: none !important;
 }
 #list.view-desktop .shoot-count {
   font-size: 11px !important;
   line-height: 1.2 !important;
+  height: 16px !important;
 }
 #list.view-desktop .shoot-status {
-  font-size: 9px !important;
+  font-size: 8px !important;
+  line-height: 1.2 !important;
   padding: 3px 7px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  height: 18px !important;
 }
-/* ФІКС: кнопки одна під одною, на всю ширину картки */
+/* Кнопки одна під одною, на всю ширину картки */
 #list.view-desktop:not(.show-order) .item-actions {
   grid-template-columns: 1fr !important;
   gap: 5px !important;
@@ -786,6 +794,9 @@ header.header,
     align-items: center !important;
     min-height: 20px !important;
     height: 20px !important;
+  }
+  #list.view-desktop .shoot-sep {
+    display: inline !important;
   }
   #list .category-head {
     grid-column: 1 / -1;
