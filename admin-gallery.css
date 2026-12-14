@@ -869,3 +869,72 @@ header.header,
     flex: 1;
   }
 }
+/* === КАТЕГОРІЇ === */
+#categories-section {
+  margin: 18px 0 22px;
+  padding: 16px;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  background: #fcfcfa;
+}
+#categories-section .section-heading {
+  margin-bottom: 4px;
+}
+#categories-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.category-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 10px;
+}
+.category-row-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #f2f2f2;
+  flex-shrink: 0;
+}
+.category-row-info {
+  flex: 1;
+  min-width: 0;
+}
+.category-row-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.2;
+  color: #1c1c1c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.category-row-slug {
+  font-size: 12px;
+  color: #8a8a8e;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.category-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.category-row-actions button {
+  min-height: 34px;
+  padding: 7px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+#category-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

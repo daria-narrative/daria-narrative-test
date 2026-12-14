@@ -1,78 +1,113 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // 1. Мобільне меню (відкриття та закриття)
-  const menuToggle = document.getElementById('menuToggle');
-  const closeMenu = document.getElementById('closeMenu');
-  const navOverlay = document.getElementById('navOverlay');
+const db = publicDb;
+const listEl = document.getElementById("category-list");
+const emptyEl = document.getElementById("category-empty");
 
-  if (menuToggle && navOverlay) {
-    menuToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      navOverlay.classList.add('active');
-    });
-  }
+// Куди веде картка категорії
+function categoryLink(slug) {
+  if (slug === "lovestory") return "lovestory.html";
+  if (slug === "individual") return "individual.html";
+  return `category.html?category=${encodeURIComponent(slug)}`;
+}
 
-  if (closeMenu && navOverlay) {
-    closeMenu.addEventListener('click', (e) => {
-      e.stopPropagation();
-      navOverlay.classList.remove('active');
-    });
-  }
+async function loadCategories() {
+  // 1. Категорії з таблиці categories — це головне джерело назв і фото
+  const { data: cats, error: catsError } = await db
+    .from("categories")
+    .select("*")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
-  // 2. Кнопка "Вгору"
-  const scrollTopBtn = document.getElementById('scrollTop');
-  if (scrollTopBtn) {
-    scrollTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
+  // 2. Обкладинки зйомок — запасне фото, якщо в категорії ще нема свого
+  const { data: shoots } = await db
+    .from("photoshoots")
+    .select("category, cover_url")
+    .eq("status", "published")
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
 
-  // 3. Лайтбокс (збільшення фото по кліку у галереї серій)
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxPrev = document.getElementById('lightboxPrev');
-  const lightboxNext = document.getElementById('lightboxNext');
-  
-  const photoItems = document.querySelectorAll('.photo-item img');
+  const coverByCategory = {};
+  (shoots || []).forEach((s) => {
+    if (s.category && s.cover_url && !coverByCategory[s.category]) {
+      coverByCategory[s.category] = s.cover_url;
+    }
+  });
 
-  if (lightbox && lightboxImg && photoItems.length > 0) {
-    let currentIndex = 0;
-    const imagesSrc = Array.from(photoItems).map(img => img.src);
-
-    photoItems.forEach((img, index) => {
-      img.addEventListener('click', () => {
-        currentIndex = index;
-        lightboxImg.src = imagesSrc[currentIndex];
-        lightbox.classList.add('active');
-      });
-    });
-
-    const closeLightbox = () => {
-      lightbox.classList.remove('active');
-    };
-
-    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-    
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) {
-        closeLightbox();
+  let categories = [];
+  if (!catsError && cats && cats.length > 0) {
+    categories = cats;
+  } else {
+    // Fallback: якщо таблиці categories ще нема — збираємо категорії зі зйомок
+    const seen = {};
+    (shoots || []).forEach((s) => {
+      if (s.category && !seen[s.category]) {
+        seen[s.category] = true;
+        categories.push({
+          slug: s.category,
+          title: s.category === "lovestory" ? "Love Story" : s.category === "individual" ? "Індивідуальна зйомка" : s.category,
+          cover_url: coverByCategory[s.category] || "",
+        });
       }
     });
+  }
 
-    if (lightboxNext) {
-      lightboxNext.addEventListener('click', (e) => {
-        e.stopPropagation();
-        currentIndex = (currentIndex + 1) % imagesSrc.length;
-        lightboxImg.src = imagesSrc[currentIndex];
-      });
-    }
+  if (!categories.length) {
+    listEl.innerHTML = "";
+    emptyEl.classList.remove("hidden");
+    return;
+  }
 
-    if (lightboxPrev) {
-      lightboxPrev.addEventListener('click', (e) => {
-        e.stopPropagation();
-        currentIndex = (currentIndex - 1 + imagesSrc.length) % imagesSrc.length;
-        lightboxImg.src = imagesSrc[currentIndex];
-      });
-    }
+  listEl.innerHTML = "";
+  emptyEl.classList.add("hidden");
+
+  categories.forEach((cat) => {
+    const cover = cat.cover_url || coverByCategory[cat.slug] || "";
+
+    const a = document.createElement("a");
+    a.href = categoryLink(cat.slug);
+    a.className = "portfolio-link";
+
+    const card = document.createElement("div");
+    card.className = "portfolio-card";
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "portfolio-image-wrapper";
+
+    const img = document.createElement("img");
+    img.src = cover;
+    img.alt = cat.title;
+    img.loading = "lazy";
+
+    const title = document.createElement("h2");
+    title.className = "portfolio-card-title";
+    title.textContent = cat.title;
+
+    const subtitle = document.createElement("p");
+    subtitle.className = "portfolio-subtitle";
+    subtitle.textContent = "Переглянути серії";
+
+    wrapper.appendChild(img);
+    card.append(wrapper, title, subtitle);
+    a.appendChild(card);
+    listEl.appendChild(a);
+  });
+}
+
+// Меню / скрол вгору — лишаємо як було, якщо portfolio.js це робив
+document.addEventListener("DOMContentLoaded", () => {
+  const menuToggle = document.getElementById("menuToggle");
+  const navOverlay = document.getElementById("navOverlay");
+  const closeMenu = document.getElementById("closeMenu");
+  const scrollTop = document.getElementById("scrollTop");
+
+  if (menuToggle && navOverlay) {
+    menuToggle.addEventListener("click", () => navOverlay.classList.add("open"));
+  }
+  if (closeMenu && navOverlay) {
+    closeMenu.addEventListener("click", () => navOverlay.classList.remove("open"));
+  }
+  if (scrollTop) {
+    scrollTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   }
 });
+
+loadCategories();

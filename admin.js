@@ -3,6 +3,7 @@ const db = supabaseClient;
 
 const BUCKET = "photos";
 const TABLE = "photoshoots";
+const CATEGORIES_TABLE = "categories";
 
 // Елементи
 const loginView = document.getElementById("login-view");
@@ -32,14 +33,63 @@ let coverFile = null;
 let galleryFiles = [];
 let coverPreviewUrl = null;
 let galleryPreviewUrls = [];
+let categories = [];
 
 function showStatus(el, message, type = "") {
   el.textContent = message;
   el.className = "status " + type;
 }
+
+// Назва категорії — з таблиці categories, щоб редагування в Галереї підтягувалось сюди
 function categoryLabel(category) {
-  return category === "lovestory" ? "Love Story" : "Індивідуальна зйомка";
+  const found = categories.find(function(c) { return c.slug === category; });
+  if (found) return found.title;
+  if (category === "lovestory") return "Love Story";
+  if (category === "individual") return "Індивідуальна зйомка";
+  return category || "";
 }
+
+// --- КАТЕГОРІЇ: завантажити з бази і заповнити селект ---
+async function loadCategories() {
+  if (!categoryInput) return;
+  const prevValue = categoryInput.value;
+  try {
+    const res = await db
+      .from(CATEGORIES_TABLE)
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (res.error) throw res.error;
+    categories = res.data || [];
+  } catch (err) {
+    console.error("Категорії не завантажились:", err);
+    categories = [];
+  }
+
+  // Якщо таблиця ще порожня — fallback, щоб форма не зламалась
+  if (!categories.length) {
+    categories = [
+      { slug: "lovestory", title: "Love Story" },
+      { slug: "individual", title: "Індивідуальна зйомка" }
+    ];
+  }
+
+  categoryInput.innerHTML = "";
+  categories.forEach(function(cat) {
+    const opt = document.createElement("option");
+    opt.value = cat.slug;
+    opt.textContent = cat.title;
+    categoryInput.appendChild(opt);
+  });
+
+  if (prevValue && categories.some(function(c) { return c.slug === prevValue; })) {
+    categoryInput.value = prevValue;
+  } else {
+    categoryInput.value = categories[0].slug;
+  }
+  renderPreview();
+}
+
 function createFileName(file) {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
   return `${crypto.randomUUID()}.${ext}`;
@@ -144,6 +194,7 @@ photoshootForm.addEventListener("submit", async (event) => {
   const title = titleInput.value.trim();
   const category = categoryInput.value;
   if (!title) { showStatus(uploadStatus, "Введи назву фотосесії.", "error"); return; }
+  if (!category) { showStatus(uploadStatus, "Вибери категорію.", "error"); return; }
   if (!coverFile) { showStatus(uploadStatus, "Спочатку вибери обкладинку.", "error"); return; }
   uploadBtn.disabled = true;
   showStatus(uploadStatus, "Завантажую фотографії…");
@@ -162,6 +213,8 @@ photoshootForm.addEventListener("submit", async (event) => {
     showStatus(uploadStatus, "Фотосесію успішно опубліковано!", "success");
     photoshootForm.reset();
     coverFile = null; galleryFiles = []; coverInput.value = ""; galleryInput.value = "";
+    // Після reset селект порожній — повертаємо першу категорію
+    if (categories.length) categoryInput.value = categories[0].slug;
     renderPreview();
     await loadPhotoshoots();
   } catch (err) {
@@ -214,7 +267,7 @@ loginForm.addEventListener("submit", async (event) => {
 logoutBtn.addEventListener("click", async () => { await db.auth.signOut(); });
 async function checkAuth() {
   const { data } = await db.auth.getSession();
-  if (data.session) { loginView.classList.add("hidden"); adminView.classList.remove("hidden"); await loadPhotoshoots(); }
+  if (data.session) { loginView.classList.add("hidden"); adminView.classList.remove("hidden"); await loadCategories(); await loadPhotoshoots(); }
   else { adminView.classList.add("hidden"); loginView.classList.remove("hidden"); }
 }
 db.auth.onAuthStateChange(() => { checkAuth(); });
