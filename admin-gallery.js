@@ -39,11 +39,10 @@ gallerySub.textContent = "Зберігайте та керуйте своїми 
 leftCol.appendChild(galleryTitle);
 leftCol.appendChild(gallerySub);
 
-// ЗМІНЕНО: було "+  Додати" → стало "+  Додати зйомку", стилі тепер в CSS
 const addBtn = document.createElement("a");
 addBtn.href = "admin-upload.html";
 addBtn.className = "gallery-add-btn";
-addBtn.textContent = "+  Додати зйомку";
+addBtn.textContent = "+ Додати зйомку";
 
 galleryTop.appendChild(leftCol);
 galleryTop.appendChild(addBtn);
@@ -54,29 +53,13 @@ let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
   filterBar.id = "filter-bar";
-  filterBar.style.display = "flex";
-  filterBar.style.flexDirection = "column";
-  filterBar.style.gap = "8px";
-  filterBar.style.margin = "0 0 20px";
 
   const filterLabel = document.createElement("label");
   filterLabel.textContent = "Оберіть категорію зйомки";
   filterLabel.htmlFor = "category-filter";
-  filterLabel.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-  filterLabel.style.fontSize = "14px";
-  filterLabel.style.fontWeight = "700";
-  filterLabel.style.color = "#2b2b2b";
 
   const filterSelect = document.createElement("select");
   filterSelect.id = "category-filter";
-  filterSelect.style.padding = "12px";
-  filterSelect.style.borderRadius = "10px";
-  filterSelect.style.border = "1px solid #eee";
-  filterSelect.style.fontSize = "14px";
-  filterSelect.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-  filterSelect.style.background = "#fff";
-  filterSelect.style.width = "100%";
-  filterSelect.style.boxSizing = "border-box";
 
   const optAll = document.createElement("option");
   optAll.value = "all";
@@ -126,13 +109,6 @@ if (!saveBar) {
   saveBar = document.createElement("div");
   saveBar.id = "save-order-bar";
   saveBar.style.display = "none";
-  saveBar.style.margin = "12px 0";
-  saveBar.style.padding = "12px";
-  saveBar.style.borderRadius = "10px";
-  saveBar.style.alignItems = "center";
-  saveBar.style.justifyContent = "space-between";
-  saveBar.style.gap = "12px";
-  saveBar.style.flexWrap = "wrap";
 
   const saveText = document.createElement("span");
   saveText.id = "save-order-text";
@@ -140,14 +116,11 @@ if (!saveBar) {
 
   const saveBtns = document.createElement("div");
   saveBtns.id = "save-order-buttons";
-  saveBtns.style.display = "flex";
-  saveBtns.style.gap = "8px";
 
   const saveBtn = document.createElement("button");
   saveBtn.type = "button";
   saveBtn.textContent = "Зберегти порядок";
   saveBtn.className = "btn-outline";
-  saveBtn.style.fontWeight = "700";
   saveBtn.addEventListener("click", saveOrder);
 
   const cancelBtn = document.createElement("button");
@@ -254,21 +227,9 @@ function renderCategory(title, categoryItems) {
 
   const headRow = document.createElement("div");
   headRow.className = "category-head";
-  headRow.style.display = "flex";
-  headRow.style.alignItems = "center";
-  headRow.style.justifyContent = "space-between";
-  headRow.style.gap = "12px";
-  headRow.style.margin = "24px 0 8px";
-  headRow.style.paddingBottom = "10px";
-  headRow.style.borderBottom = "1px solid #eee";
 
   const heading = document.createElement("h3");
   heading.textContent = title + " (" + categoryItems.length + ")";
-  heading.style.margin = "0";
-  heading.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-  heading.style.fontSize = "18px";
-  heading.style.border = "none";
-  heading.style.padding = "0";
 
   const customizeBtn = document.createElement("button");
   customizeBtn.type = "button";
@@ -304,7 +265,7 @@ function renderCategory(title, categoryItems) {
   categoryItems.forEach(function(item, index) {
     const globalIndex = items.indexOf(item);
 
-    // --- ЗМІНЕНО: картка як на скріні ---
+    // Картка як на 2-му фото: БЕЗ ...
     const row = document.createElement("div");
     row.className = "item shoot-card";
 
@@ -317,66 +278,18 @@ function renderCategory(title, categoryItems) {
     const body = document.createElement("div");
     body.className = "item-body";
 
-    // Верх картки: назва + ...
-    const topRow = document.createElement("div");
-    topRow.className = "shoot-top";
-
+    // Назва — в 1 рядок, без ...
     const name = document.createElement("strong");
     name.className = "shoot-title";
     name.textContent = (index + 1) + ". " + item.title;
 
-    const dotsWrap = document.createElement("div");
-    dotsWrap.className = "dots-wrap";
-
-    const dotsBtn = document.createElement("button");
-    dotsBtn.type = "button";
-    dotsBtn.className = "dots-btn";
-    dotsBtn.textContent = "•••";
-    dotsBtn.setAttribute("aria-label", "Ще дії");
-
-    const dotsMenu = document.createElement("div");
-    dotsMenu.className = "dots-menu";
-    dotsMenu.style.display = "none";
-
-    const dotsEdit = document.createElement("a");
-    dotsEdit.href = "admin-upload.html?id=" + item.id;
-    dotsEdit.textContent = "Редагувати";
-
-    const dotsPreview = document.createElement("a");
-    dotsPreview.href = "series.html?id=" + item.id;
-    dotsPreview.target = "_blank";
-    dotsPreview.rel = "noopener";
-    dotsPreview.textContent = "Перегляд";
-
-    const dotsDelete = document.createElement("button");
-    dotsDelete.type = "button";
-    dotsDelete.textContent = "Видалити";
-    dotsDelete.addEventListener("click", function() { deletePhotoshoot(item); });
-
-    dotsMenu.appendChild(dotsEdit);
-    dotsMenu.appendChild(dotsPreview);
-    dotsMenu.appendChild(dotsDelete);
-
-    dotsBtn.addEventListener("click", function(e) {
-      e.stopPropagation();
-      const open = dotsMenu.style.display === "block";
-      document.querySelectorAll(".dots-menu").forEach(function(m) { m.style.display = "none"; });
-      dotsMenu.style.display = open ? "none" : "block";
-    });
-    document.addEventListener("click", function() { dotsMenu.style.display = "none"; });
-
-    dotsWrap.appendChild(dotsBtn);
-    dotsWrap.appendChild(dotsMenu);
-    topRow.appendChild(name);
-    topRow.appendChild(dotsWrap);
-
-    // Мета: кількість фото + пігулка статусу
+    // Мета: кількість фото + пігулка статусу — в 1 рядок
     const meta = document.createElement("div");
     meta.className = "shoot-meta";
 
     const count = document.createElement("span");
     count.className = "shoot-count";
-    count.textContent = "▣  " + (item.images || []).length + " фото";
+    count.textContent = (item.images || []).length + " фото";
 
     const dotSep = document.createElement("span");
     dotSep.className = "shoot-sep";
@@ -390,7 +303,7 @@ function renderCategory(title, categoryItems) {
     meta.appendChild(dotSep);
     meta.appendChild(status);
 
-    // Кнопки — логіка та сама, тільки класи під новий CSS
+    // Кнопки — логіка та сама, іконки в CSS
     const actions = document.createElement("div");
     actions.className = "item-actions";
 
@@ -411,19 +324,19 @@ function renderCategory(title, categoryItems) {
     const editLink = document.createElement("a");
     editLink.href = "admin-upload.html?id=" + item.id;
     editLink.className = "btn-outline btn-edit";
-    editLink.textContent = "✎  Редагувати";
+    editLink.textContent = "Редагувати";
 
     const previewLink = document.createElement("a");
     previewLink.href = "series.html?id=" + item.id;
     previewLink.target = "_blank";
     previewLink.rel = "noopener";
     previewLink.className = "btn-outline btn-preview";
-    previewLink.textContent = "◉  Перегляд";
+    previewLink.textContent = "Перегляд";
 
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "btn-delete";
-    deleteBtn.textContent = "🗑  Видалити";
+    deleteBtn.textContent = "Видалити";
     deleteBtn.addEventListener("click", function() { deletePhotoshoot(item); });
 
     actions.appendChild(upBtn);
@@ -432,7 +345,7 @@ function renderCategory(title, categoryItems) {
     actions.appendChild(previewLink);
     actions.appendChild(deleteBtn);
 
-    body.appendChild(topRow);
+    body.appendChild(name);
     body.appendChild(meta);
     body.appendChild(actions);
 

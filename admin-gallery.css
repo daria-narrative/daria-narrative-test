@@ -1,50 +1,36 @@
-/* Галерея — вигляд як на скріні */
+/* Галерея — як на 2-му фото: розміри, відступи, шрифти */
 
-/* Білий фон */
 html, body, main.container {
   background: #fff !important;
   background-color: #fff !important;
 }
-/* ЗМІНЕНО: було 96px — пігулка перекривала Видалити */
-body { padding-bottom: 130px !important; }
+body { padding-bottom: 132px !important; }
 .card {
   background: #fff !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-/* Навігація зверху — ховаємо, лишається тільки нижня пігулка */
 #admin-nav { display: none !important; }
 
-/* === ВЕРХ ПРИБРАНО: ні лого, ні значка акаунта === */
-.header,
-header.header,
-.brand,
-.brand-title,
-.brand-logo,
-.profile-btn,
-.profile-head,
-.profile-shoulders,
-.account-btn,
-.account-icon,
-.subtitle {
+/* ВЕРХ ПРИБРАНО: ні лого, ні значка акаунта */
+.header, header.header, .brand, .brand-title, .brand-logo,
+.profile-btn, .profile-head, .profile-shoulders,
+.account-btn, .account-icon, .subtitle {
   display: none !important;
   visibility: hidden !important;
-  height: 0 !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  border: none !important;
+  height: 0 !important; min-height: 0 !important;
+  padding: 0 !important; margin: 0 !important; border: none !important;
 }
 
-/* === 1. ВЕРХ: Ваші зйомки + Додати зйомку === */
+/* === ВЕРХ: Ваші зйомки + Додати зйомку — в 1 рядок === */
 .gallery-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 8px 0 18px;
-  margin: 4px 0 8px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 18px;
+  margin: 2px 0 0;
   background: #fff !important;
   border: none !important;
   border-bottom: 1px solid #eee !important;
@@ -54,33 +40,34 @@ header.header,
 .gallery-top-left { flex: 1; min-width: 0; }
 .gallery-top-title {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 32px;
-  font-weight: 500;
+  font-size: 30px;
+  font-weight: 400;
   line-height: 1.1;
-  letter-spacing: -0.3px;
-  color: #1c1c1c;
+  letter-spacing: -0.2px;
+  color: #1a1a1a;
+  white-space: nowrap;
 }
 .gallery-top-sub {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
   line-height: 1.4;
   color: #6f6a5e;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .gallery-add-btn {
   flex-shrink: 0;
   text-decoration: none;
   background: #8f9a5a;
   color: #fff;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 16px;
-  font-weight: 500;
-  padding: 12px 18px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 15px;
   border-radius: 999px;
   white-space: nowrap;
   box-shadow: none;
 }
-/* Стара картка Ваші зйомки — на всяк випадок, якщо лишаться інлайн-стилі */
 #gallery-top {
   background: #fff !important;
   border: none !important;
@@ -94,33 +81,39 @@ header.header,
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin: 20px 0 8px;
+  margin: 22px 0 6px;
 }
 #filter-bar label {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: system-ui, -apple-system, sans-serif;
   font-size: 18px;
-  font-weight: 500;
-  color: #2b2b2b;
+  font-weight: 700;
+  color: #222;
 }
 #category-filter {
-  padding: 14px 16px;
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 14px 44px 14px 16px;
   border-radius: 12px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid #e6e6e6;
   font-size: 16px;
-  font-family: Georgia, "Times New Roman", serif;
-  background: #fff;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #222;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,[STRIPPED]);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
   width: 100%;
   box-sizing: border-box;
   cursor: pointer;
 }
 
-/* === Кнопка Налаштувати вигляд — справа від заголовка === */
+/* === Налаштувати вигляд === */
 .category-head {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12px !important;
-  margin: 22px 0 14px !important;
+  gap: 10px !important;
+  margin: 26px 0 14px !important;
   padding: 0 !important;
   border: none !important;
 }
@@ -129,9 +122,10 @@ header.header,
   border: none !important;
   padding: 0 !important;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 24px;
-  font-weight: 500;
-  color: #1c1c1c;
+  font-size: 27px;
+  font-weight: 400;
+  color: #1a1a1a;
+  white-space: nowrap;
 }
 .customize-btn {
   flex-shrink: 0;
@@ -139,13 +133,13 @@ header.header,
   align-items: center;
   gap: 8px;
   background: #fff;
-  border: 1px solid #e3e3e3;
+  border: 1px solid #e8e8e8;
   border-radius: 10px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   font-family: system-ui, -apple-system, sans-serif;
   font-size: 14px;
-  font-weight: 500;
-  color: #2b2b2b;
+  font-weight: 400;
+  color: #222;
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
@@ -159,11 +153,11 @@ header.header,
   display: flex;
   flex-direction: column;
   gap: 0;
-  width: 24px;
+  width: 22px;
   flex-shrink: 0;
 }
 
-/* === СТРІЛКИ ↑ ↓ — СКРИТІ, поки не натиснута Налаштувати вигляд === */
+/* === СТРІЛКИ — СКРИТІ, поки не натиснута Налаштувати вигляд === */
 #list .move-btn { display: none !important; }
 #list.show-order .move-btn {
   display: inline-flex !important;
@@ -171,26 +165,26 @@ header.header,
   justify-content: center;
 }
 
-/* === 2. КАРТКА як на скріні — замість старого рядка === */
+/* === КАРТКА як на 2-му фото === */
 #list .item.shoot-card {
   display: flex !important;
   align-items: stretch !important;
-  gap: 16px !important;
+  gap: 14px !important;
   background: #fff !important;
-  border: 1px solid #f0f0f0 !important;
-  border-bottom: 1px solid #f0f0f0 !important;
+  border: 1px solid #f1f1f1 !important;
+  border-bottom: 1px solid #f1f1f1 !important;
   border-radius: 20px !important;
-  box-shadow: 0 4px 16px rgba(0,0,0,.04) !important;
+  box-shadow: 0 6px 20px rgba(0,0,0,.05) !important;
   padding: 14px !important;
   margin: 0 0 16px !important;
   min-width: 0;
 }
 #list .item-thumb {
-  width: 118px !important;
-  height: 160px !important;
+  width: 108px !important;
+  height: 148px !important;
   object-fit: cover;
   flex-shrink: 0;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   background: #f2f2f2;
 }
 #list .item-body {
@@ -199,145 +193,122 @@ header.header,
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 4px 0;
+  padding: 4px 0 2px;
 }
 
-/* Назва + ... */
+/* Назва — в 1 рядок, БЕЗ ... */
+.shoot-title {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* ... прибрано назавжди — на всяк випадок ховаємо і в CSS */
+.dots-wrap, .dots-btn, .dots-menu { display: none !important; }
 .shoot-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
 }
-.shoot-title {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 21px;
-  font-weight: 500;
-  line-height: 1.2;
-  color: #1c1c1c;
-  word-break: break-word;
-}
-.dots-wrap { position: relative; flex-shrink: 0; }
-.dots-btn {
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 50%;
-  background: #f5f5f4;
-  color: #555;
-  font-size: 18px;
-  letter-spacing: 1px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 6px;
-}
-.dots-menu {
-  position: absolute;
-  right: 0;
-  top: 40px;
-  z-index: 20;
-  min-width: 150px;
-  background: #fff;
-  border: 1px solid #eee;
-  border-radius: 12px;
-  box-shadow: 0 8px 22px rgba(0,0,0,.08);
-  overflow: hidden;
-}
-.dots-menu a, .dots-menu button {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  text-align: left;
-  padding: 12px 14px;
-  background: #fff;
-  border: none;
-  border-bottom: 1px solid #f3f3f3;
-  font-size: 15px;
-  color: #222;
-  text-decoration: none;
-  cursor: pointer;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-.dots-menu > *:last-child { border-bottom: none; color: #b3261e; }
 
-/* === 3. Мета: фото + пігулка статусу === */
+/* Мета — в 1 рядок */
 .shoot-meta {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .shoot-count {
-  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
   color: #555;
   font-family: system-ui, -apple-system, sans-serif;
 }
-.shoot-sep { color: #bbb; }
+.shoot-count::before {
+  content: "▣";
+  font-size: 14px;
+  line-height: 1;
+  color: #777;
+}
+.shoot-sep { color: #bbb; font-size: 13px; }
 .shoot-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #f3f5e6;
+  background: #f2f4e4;
   color: #6a7432;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-family: system-ui, -apple-system, sans-serif;
 }
 .shoot-status::before {
   content: "";
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: #8f9a5a;
+  flex-shrink: 0;
 }
 .shoot-status.is-draft { background: #f5f5f4; color: #777; }
 .shoot-status.is-draft::before { background: #aaa; }
 
-/* Кнопки в картці */
+/* Кнопки в картці — не обрізаються */
 #list .item-actions {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 9px !important;
+  gap: 8px !important;
   margin-top: auto;
   width: 100%;
   max-width: 100%;
 }
 #list.show-order .item-actions {
-  grid-template-columns: 44px 44px 1fr 1fr !important;
+  grid-template-columns: 40px 40px 1fr 1fr !important;
 }
 #list .item-actions a, #list .item-actions button {
-  min-height: 42px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 400;
   white-space: nowrap;
   box-sizing: border-box;
   text-decoration: none;
   border-radius: 12px;
-  padding: 10px 0;
+  padding: 10px 6px;
 }
 #list .item-actions .btn-outline {
   background: #fff;
-  border: 1px solid #e8e8e8;
+  border: 1px solid #e9e9e9;
   color: #222;
-  font-weight: 500;
 }
-#list .item-actions .move-btn { font-size: 18px; }
+#list .item-actions .move-btn { font-size: 17px; padding: 10px 0; }
+#list .item-actions .btn-edit::before { content: "✎"; font-size: 14px; line-height: 1; }
+#list .item-actions .btn-preview::before { content: "◉"; font-size: 14px; line-height: 1; }
 
-/* === 4. Видалити — оливкова, як на скріні (червона прибрана) === */
+/* Видалити — оливкова, як на 2-му фото */
 #list .item-actions .btn-delete,
 #list .item-actions .btn-danger {
   grid-column: 1 / -1 !important;
-  background: #a8b47e !important;
-  border: 1px solid #a8b47e !important;
+  background: #8f9a5a !important;
+  border: 1px solid #8f9a5a !important;
   color: #fff !important;
-  font-weight: 500 !important;
+  font-weight: 600 !important;
+  font-size: 15px !important;
 }
+#list .item-actions .btn-delete::before { content: "🗑"; font-size: 15px; line-height: 1; }
 
 /* Плашка Зберегти порядок */
 #save-order-bar {
@@ -362,16 +333,16 @@ header.header,
   z-index: 999;
   width: calc(100% - 24px);
   max-width: 430px;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.88);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 28px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.10), 0 2px 6px rgba(0, 0, 0, 0.05);
   display: flex;
   justify-content: space-around;
   align-items: flex-start;
-  padding: 8px 8px 6px;
+  padding: 10px 8px 8px;
   box-sizing: border-box;
 }
 .nav-item {
@@ -379,18 +350,18 @@ header.header,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   text-decoration: none;
   color: #8a8a8e;
   font-family: -apple-system, system-ui, sans-serif;
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 400;
   letter-spacing: 0.1px;
   line-height: 1.2;
   padding: 2px 0 0;
   border-radius: 20px;
 }
-.nav-item.active { color: #8f9a5a; font-weight: 500; }
+.nav-item.active { color: #8f9a5a; font-weight: 600; }
 .nav-icon {
   width: 28px;
   height: 28px;
@@ -406,8 +377,8 @@ header.header,
 .nav-item.active::after {
   content: "";
   display: block;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: #8f9a5a;
   margin-top: 1px;
@@ -478,18 +449,19 @@ header.header,
   }
   #list .category-head { grid-column: 1 / -1; }
   #list .item.shoot-card { margin: 0 0 18px !important; }
-  .gallery-top-title { font-size: 36px; }
+  .gallery-top-title { font-size: 34px; }
+  #list .item-thumb { width: 120px !important; height: 162px !important; }
 }
 
 @media (max-width: 600px) {
-  .gallery-top-title { font-size: 30px; }
-  .gallery-add-btn { font-size: 14px; padding: 11px 14px; }
-  #list .item-thumb { width: 118px !important; height: 162px !important; }
+  .gallery-top-title { font-size: 29px; }
+  .gallery-add-btn { font-size: 13px; padding: 11px 13px; }
+  #list .item-thumb { width: 108px !important; height: 148px !important; }
   .shoot-title { font-size: 19px; }
-  .category-head h3 { font-size: 20px !important; }
-  .customize-btn { padding: 7px 10px; font-size: 13px; }
+  #list .category-head h3 { font-size: 24px !important; }
+  .customize-btn { padding: 9px 10px; font-size: 13px; }
   #list:not(.show-order) .item-actions { grid-template-columns: 1fr 1fr !important; }
-  #list.show-order .item-actions { grid-template-columns: 44px 44px 1fr 1fr !important; }
+  #list.show-order .item-actions { grid-template-columns: 40px 40px 1fr 1fr !important; }
   #save-order-bar { flex-direction: column; align-items: stretch; }
   #save-order-buttons { width: 100%; }
   #save-order-buttons button { flex: 1; }
