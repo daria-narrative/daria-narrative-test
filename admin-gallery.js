@@ -23,50 +23,27 @@ if (galleryTop) galleryTop.remove();
 
 galleryTop = document.createElement("div");
 galleryTop.id = "gallery-top";
-galleryTop.style.display = "flex";
-galleryTop.style.justifyContent = "space-between";
-galleryTop.style.alignItems = "center";
-galleryTop.style.gap = "14px";
-galleryTop.style.padding = "16px 0";
-galleryTop.style.margin = "4px 0 16px";
+galleryTop.className = "gallery-top";
 
 const leftCol = document.createElement("div");
-leftCol.style.flex = "1";
-leftCol.style.minWidth = "0";
+leftCol.className = "gallery-top-left";
 
 const galleryTitle = document.createElement("div");
+galleryTitle.className = "gallery-top-title";
 galleryTitle.textContent = "Ваші зйомки";
-galleryTitle.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-galleryTitle.style.fontSize = "20px";
-galleryTitle.style.fontWeight = "700";
-galleryTitle.style.lineHeight = "1.2";
-galleryTitle.style.letterSpacing = "-0.2px";
-galleryTitle.style.color = "#222";
 
 const gallerySub = document.createElement("div");
+gallerySub.className = "gallery-top-sub";
 gallerySub.textContent = "Зберігайте та керуйте своїми фотосесіями.";
-gallerySub.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-gallerySub.style.fontSize = "13px";
-gallerySub.style.lineHeight = "1.45";
-gallerySub.style.color = "#6f6a5e";
-gallerySub.style.marginTop = "5px";
 
 leftCol.appendChild(galleryTitle);
 leftCol.appendChild(gallerySub);
 
+// ЗМІНЕНО: було "+  Додати" → стало "+  Додати зйомку", стилі тепер в CSS
 const addBtn = document.createElement("a");
 addBtn.href = "admin-upload.html";
-addBtn.textContent = "+  Додати";
-addBtn.style.flexShrink = "0";
-addBtn.style.textDecoration = "none";
-addBtn.style.background = "#8f9a5a";
-addBtn.style.color = "#fff";
-addBtn.style.fontFamily = "'Georgia', 'Times New Roman', serif";
-addBtn.style.fontSize = "14px";
-addBtn.style.fontWeight = "700";
-addBtn.style.padding = "10px 16px";
-addBtn.style.borderRadius = "999px";
-addBtn.style.whiteSpace = "nowrap";
+addBtn.className = "gallery-add-btn";
+addBtn.textContent = "+  Додати зйомку";
 
 galleryTop.appendChild(leftCol);
 galleryTop.appendChild(addBtn);
@@ -228,7 +205,6 @@ function getStoragePath(url) {
   return decodeURIComponent(url.split(marker)[1]);
 }
 
-// --- ВИПРАВЛЕНО: повернуто loadPhotoshoots, якої не було в файлі ---
 async function loadPhotoshoots() {
   if (hasUnsavedOrder) {
     const ok = confirm("У тебе є незбережені зміни порядку. Завантажити заново і втратити їх?");
@@ -327,27 +303,94 @@ function renderCategory(title, categoryItems) {
 
   categoryItems.forEach(function(item, index) {
     const globalIndex = items.indexOf(item);
+
+    // --- ЗМІНЕНО: картка як на скріні ---
     const row = document.createElement("div");
-    row.className = "item";
-    const left = document.createElement("div");
-    left.className = "item-left";
+    row.className = "item shoot-card";
+
     const img = document.createElement("img");
     img.className = "item-thumb";
     img.src = item.cover_url;
     img.alt = item.title;
     img.loading = "lazy";
-    const info = document.createElement("div");
-    info.className = "item-info";
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+
+    // Верх картки: назва + ...
+    const topRow = document.createElement("div");
+    topRow.className = "shoot-top";
+
     const name = document.createElement("strong");
+    name.className = "shoot-title";
     name.textContent = (index + 1) + ". " + item.title;
-    const details = document.createElement("small");
-    const count = (item.images || []).length;
-    const status = item.status === "draft" ? "Чернетка" : "Опубліковано";
-    details.textContent = categoryLabel(item.category) + " · " + count + " фото · " + status;
-    info.appendChild(name);
-    info.appendChild(details);
-    left.appendChild(img);
-    left.appendChild(info);
+
+    const dotsWrap = document.createElement("div");
+    dotsWrap.className = "dots-wrap";
+
+    const dotsBtn = document.createElement("button");
+    dotsBtn.type = "button";
+    dotsBtn.className = "dots-btn";
+    dotsBtn.textContent = "•••";
+    dotsBtn.setAttribute("aria-label", "Ще дії");
+
+    const dotsMenu = document.createElement("div");
+    dotsMenu.className = "dots-menu";
+    dotsMenu.style.display = "none";
+
+    const dotsEdit = document.createElement("a");
+    dotsEdit.href = "admin-upload.html?id=" + item.id;
+    dotsEdit.textContent = "Редагувати";
+
+    const dotsPreview = document.createElement("a");
+    dotsPreview.href = "series.html?id=" + item.id;
+    dotsPreview.target = "_blank";
+    dotsPreview.rel = "noopener";
+    dotsPreview.textContent = "Перегляд";
+
+    const dotsDelete = document.createElement("button");
+    dotsDelete.type = "button";
+    dotsDelete.textContent = "Видалити";
+    dotsDelete.addEventListener("click", function() { deletePhotoshoot(item); });
+
+    dotsMenu.appendChild(dotsEdit);
+    dotsMenu.appendChild(dotsPreview);
+    dotsMenu.appendChild(dotsDelete);
+
+    dotsBtn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      const open = dotsMenu.style.display === "block";
+      document.querySelectorAll(".dots-menu").forEach(function(m) { m.style.display = "none"; });
+      dotsMenu.style.display = open ? "none" : "block";
+    });
+    document.addEventListener("click", function() { dotsMenu.style.display = "none"; });
+
+    dotsWrap.appendChild(dotsBtn);
+    dotsWrap.appendChild(dotsMenu);
+    topRow.appendChild(name);
+    topRow.appendChild(dotsWrap);
+
+    // Мета: кількість фото + пігулка статусу
+    const meta = document.createElement("div");
+    meta.className = "shoot-meta";
+
+    const count = document.createElement("span");
+    count.className = "shoot-count";
+    count.textContent = "▣  " + (item.images || []).length + " фото";
+
+    const dotSep = document.createElement("span");
+    dotSep.className = "shoot-sep";
+    dotSep.textContent = "•";
+
+    const status = document.createElement("span");
+    status.className = "shoot-status" + (item.status === "draft" ? " is-draft" : "");
+    status.textContent = item.status === "draft" ? "Чернетка" : "Опубліковано";
+
+    meta.appendChild(count);
+    meta.appendChild(dotSep);
+    meta.appendChild(status);
+
+    // Кнопки — логіка та сама, тільки класи під новий CSS
     const actions = document.createElement("div");
     actions.className = "item-actions";
 
@@ -367,20 +410,20 @@ function renderCategory(title, categoryItems) {
 
     const editLink = document.createElement("a");
     editLink.href = "admin-upload.html?id=" + item.id;
-    editLink.className = "btn-outline";
-    editLink.textContent = "Редагувати";
+    editLink.className = "btn-outline btn-edit";
+    editLink.textContent = "✎  Редагувати";
 
     const previewLink = document.createElement("a");
     previewLink.href = "series.html?id=" + item.id;
     previewLink.target = "_blank";
     previewLink.rel = "noopener";
-    previewLink.className = "btn-outline";
-    previewLink.textContent = "Перегляд";
+    previewLink.className = "btn-outline btn-preview";
+    previewLink.textContent = "◉  Перегляд";
 
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
-    deleteBtn.className = "btn-danger";
-    deleteBtn.textContent = "Видалити";
+    deleteBtn.className = "btn-delete";
+    deleteBtn.textContent = "🗑  Видалити";
     deleteBtn.addEventListener("click", function() { deletePhotoshoot(item); });
 
     actions.appendChild(upBtn);
@@ -388,8 +431,13 @@ function renderCategory(title, categoryItems) {
     actions.appendChild(editLink);
     actions.appendChild(previewLink);
     actions.appendChild(deleteBtn);
-    row.appendChild(left);
-    row.appendChild(actions);
+
+    body.appendChild(topRow);
+    body.appendChild(meta);
+    body.appendChild(actions);
+
+    row.appendChild(img);
+    row.appendChild(body);
     list.appendChild(row);
   });
 }

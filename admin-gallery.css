@@ -1,234 +1,20 @@
-/* Галерея — свій CSS */
+/* Галерея — вигляд як на скріні */
 
-/* Навігація */
-#admin-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin: 16px 0 24px;
-}
-
-#admin-nav a {
-  color: #3a3a3a;
-  text-decoration: none;
-  font-weight: 600;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: #f1efe8;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 14px;
-}
-
-#admin-nav a:hover {
-  background: #e6e2d5;
-}
-
-#admin-nav button {
-  margin-left: auto;
-  background: #8f9a5a;
-  color: #fff;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 999px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-/* Фільтр — випадаючий список Категорія, як в admin-gallery.js */
-#filter-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 12px 0 20px;
-}
-
-#filter-bar label {
-  font-size: 13px;
-  opacity: 0.7;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-#category-filter {
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #d8d3c5;
-  font-size: 15px;
-  background: #fff;
-  width: 100%;
-  box-sizing: border-box;
-  cursor: pointer;
-}
-
-/* Заголовок категорії Love Story (2) */
-#list > div:first-child {
-  box-sizing: border-box;
-}
-
-/* Рядок серії — компʼютер: фото + назва + кнопки в один рядок */
-#list .item {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid #eee;
-  min-width: 0;
-}
-
-#list .item-left {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: 1;
-  min-width: 0;
-}
-
-#list .item-thumb {
-  width: 72px;
-  height: 96px;
-  object-fit: cover;
-  flex-shrink: 0;
-  border-radius: 4px;
-  background: #f2f2f2;
-}
-
-#list .item-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-#list .item-info strong {
-  display: block;
-  white-space: normal;
-  word-break: break-word;
-  overflow-wrap: break-word;
-  line-height: 1.3;
-}
-
-#list .item-info small {
-  display: block;
-  white-space: normal;
-  word-break: break-word;
-  color: #777;
-}
-
-/* Кнопки в списку — ФІКС: переносяться, а не обрізаються */
-.item > div:last-child {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  flex-shrink: 0;
-  max-width: 480px;
-  justify-content: flex-end;
-}
-
-.item a.btn-outline {
-  display: inline-block;
-  text-decoration: none;
-  padding: 11px 20px;
-  min-height: 44px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 15px;
-  border-radius: 6px;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.item button.btn-outline,
-.item button.btn-danger {
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-/* МОБІЛЬНИЙ ВИГЛЯД — телефон: назва не ламається, кнопки в ряд */
-@media (max-width: 600px) {
-  #list .item {
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 12px 0;
-  }
-
-  #list .item-left {
-    width: 100%;
-    flex: none;
-    gap: 12px;
-  }
-
-  #list .item-thumb {
-    width: 64px;
-    height: 86px;
-  }
-
-  #list .item-info strong {
-    font-size: 16px;
-  }
-
-  /* Кнопки — коли стрілки сховані: 2 в ряд, коли показані: ↑ ↓ Редагувати Перегляд / Видалити */
-  #list .item-actions,
-  .item > div:last-child {
-    width: 100%;
-    max-width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    justify-content: stretch;
-  }
-
-  #list.show-order .item-actions,
-  #list.show-order .item > div:last-child {
-    grid-template-columns: 44px 44px 1fr 1fr;
-  }
-
-  #list .item-actions a,
-  #list .item-actions button,
-  .item > div:last-child a,
-  .item > div:last-child button {
-    padding: 10px 0;
-    min-height: 44px;
-    text-align: center;
-    font-size: 14px;
-    white-space: nowrap;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* Видалити — на всю ширину в 2-му ряду, щоб не обрізалась */
-  #list .item-actions .btn-danger,
-  .item > div:last-child .btn-danger {
-    grid-column: 1 / -1;
-  }
-
-  /* Плашка Зберегти порядок — в стовпчик на телефоні */
-  #save-order-bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  #save-order-buttons {
-    width: 100%;
-  }
-
-  #save-order-buttons button {
-    flex: 1;
-  }
-}
-
-/* === БІЛИЙ ФОН + АКУРАТНІ ЛІНІЇ, ЯК НА САЙТІ === */
+/* Білий фон */
 html, body, main.container {
   background: #fff !important;
   background-color: #fff !important;
 }
-body { padding-bottom: 96px !important; }
+/* ЗМІНЕНО: було 96px — пігулка перекривала Видалити */
+body { padding-bottom: 130px !important; }
 .card {
   background: #fff !important;
   border: none !important;
   box-shadow: none !important;
 }
+
+/* Навігація зверху — ховаємо, лишається тільки нижня пігулка */
+#admin-nav { display: none !important; }
 
 /* === ВЕРХ ПРИБРАНО: ні лого, ні значка акаунта === */
 .header,
@@ -251,22 +37,320 @@ header.header,
   border: none !important;
 }
 
-/* Картка Ваші зйомки - без жирної рамки, тільки тонка лінія знизу */
+/* === 1. ВЕРХ: Ваші зйомки + Додати зйомку === */
+.gallery-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px 0 18px;
+  margin: 4px 0 8px;
+  background: #fff !important;
+  border: none !important;
+  border-bottom: 1px solid #eee !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.gallery-top-left { flex: 1; min-width: 0; }
+.gallery-top-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.3px;
+  color: #1c1c1c;
+}
+.gallery-top-sub {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #6f6a5e;
+  margin-top: 8px;
+}
+.gallery-add-btn {
+  flex-shrink: 0;
+  text-decoration: none;
+  background: #8f9a5a;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px 18px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(143,154,90,.25);
+}
+/* Стара картка Ваші зйомки — на всяк випадок, якщо лишаться інлайн-стилі */
 #gallery-top {
   background: #fff !important;
   border: none !important;
   border-bottom: 1px solid #eee !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: 16px 0 !important;
 }
 
-/* Лінія між зйомками - тонка, світла, акуратна */
-#list .item {
-  border: none !important;
-  border-bottom: 1px solid #eee !important;
-  box-shadow: none !important;
+/* === Фільтр === */
+#filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0 8px;
 }
+#filter-bar label {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2b2b2b;
+}
+#category-filter {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #e5e5e5;
+  font-size: 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+/* === Кнопка Налаштувати вигляд — справа від заголовка === */
+.category-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 22px 0 14px !important;
+  padding: 0 !important;
+  border: none !important;
+}
+#list .category-head h3 {
+  margin: 0 !important;
+  border: none !important;
+  padding: 0 !important;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #1c1c1c;
+}
+.customize-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2b2b2b;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.customize-btn:active { background: #f7f7f5; }
+.customize-btn.is-active {
+  border-color: #8f9a5a !important;
+  color: #8f9a5a !important;
+}
+.customize-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+/* === СТРІЛКИ ↑ ↓ — СКРИТІ, поки не натиснута Налаштувати вигляд === */
+#list .move-btn { display: none !important; }
+#list.show-order .move-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* === 2. КАРТКА як на скріні — замість старого рядка === */
+#list .item.shoot-card {
+  display: flex !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+  background: #fff !important;
+  border: 1px solid #f0f0f0 !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.07) !important;
+  padding: 14px !important;
+  margin: 0 0 16px !important;
+  min-width: 0;
+}
+#list .item-thumb {
+  width: 132px !important;
+  height: 178px !important;
+  object-fit: cover;
+  flex-shrink: 0;
+  border-radius: 14px !important;
+  background: #f2f2f2;
+}
+#list .item-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 0;
+}
+
+/* Назва + ... */
+.shoot-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.shoot-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #1c1c1c;
+  word-break: break-word;
+}
+.dots-wrap { position: relative; flex-shrink: 0; }
+.dots-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #f5f5f4;
+  color: #555;
+  font-size: 18px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+.dots-menu {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  z-index: 20;
+  min-width: 150px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.14);
+  overflow: hidden;
+}
+.dots-menu a, .dots-menu button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 12px 14px;
+  background: #fff;
+  border: none;
+  border-bottom: 1px solid #f3f3f3;
+  font-size: 15px;
+  color: #222;
+  text-decoration: none;
+  cursor: pointer;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.dots-menu > *:last-child { border-bottom: none; color: #b3261e; }
+
+/* === 3. Мета: фото + пігулка статусу === */
+.shoot-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.shoot-count {
+  font-size: 15px;
+  color: #555;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.shoot-sep { color: #bbb; }
+.shoot-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f3f5e6;
+  color: #6a7432;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.shoot-status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8f9a5a;
+}
+.shoot-status.is-draft { background: #f5f5f4; color: #777; }
+.shoot-status.is-draft::before { background: #aaa; }
+
+/* Кнопки в картці */
+#list .item-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 9px !important;
+  margin-top: auto;
+  width: 100%;
+  max-width: 100%;
+}
+#list.show-order .item-actions {
+  grid-template-columns: 44px 44px 1fr 1fr !important;
+}
+#list .item-actions a, #list .item-actions button {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  white-space: nowrap;
+  box-sizing: border-box;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 10px 0;
+}
+#list .item-actions .btn-outline {
+  background: #fff;
+  border: 1.5px solid #e8e8e8;
+  color: #222;
+  font-weight: 500;
+}
+#list .item-actions .move-btn { font-size: 18px; }
+
+/* === 4. Видалити — оливкова, як на скріні (червона прибрана) === */
+#list .item-actions .btn-delete,
+#list .item-actions .btn-danger {
+  grid-column: 1 / -1 !important;
+  background: #8f9a5a !important;
+  border: 1.5px solid #8f9a5a !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+/* Плашка Зберегти порядок */
+#save-order-bar {
+  display: none;
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#save-order-buttons { display: flex; gap: 8px; }
 
 /* === НИЖНЯ ПАНЕЛЬ - ЯК НА IPHONE, ПЛАВАЮЧА ПІГУЛКА === */
 .bottom-nav {
@@ -290,7 +374,6 @@ header.header,
   padding: 8px 8px 6px;
   box-sizing: border-box;
 }
-
 .nav-item {
   flex: 1;
   display: flex;
@@ -307,13 +390,7 @@ header.header,
   padding: 2px 0 0;
   border-radius: 20px;
 }
-
-.nav-item.active {
-  color: #8f9a5a;
-  font-weight: 700;
-}
-
-/* iPhone: без кружечків, тільки тонка іконка */
+.nav-item.active { color: #8f9a5a; font-weight: 700; }
 .nav-icon {
   width: 28px;
   height: 28px;
@@ -325,13 +402,7 @@ header.header,
   background: transparent !important;
   border: none !important;
 }
-
-.nav-item.active .nav-icon {
-  background: transparent !important;
-  border: none !important;
-}
-
-/* Активна крапка знизу, як в iOS */
+.nav-item.active .nav-icon { background: transparent !important; border: none !important; }
 .nav-item.active::after {
   content: "";
   display: block;
@@ -341,82 +412,39 @@ header.header,
   background: #8f9a5a;
   margin-top: 1px;
 }
-
-/* --- Іконка БУДИНОЧОК - тонка, як в iOS --- */
 .home-roof {
-  position: absolute;
-  top: 5px;
-  left: 50%;
-  width: 17px;
-  height: 17px;
-  border: 1.8px solid currentColor;
-  border-right: none;
-  border-bottom: none;
-  transform: translateX(-50%) rotate(45deg);
-  border-radius: 2px;
+  position: absolute; top: 5px; left: 50%;
+  width: 17px; height: 17px;
+  border: 1.8px solid currentColor; border-right: none; border-bottom: none;
+  transform: translateX(-50%) rotate(45deg); border-radius: 2px;
 }
-
 .home-body {
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  width: 16px;
-  height: 12px;
-  border: 1.8px solid currentColor;
-  border-top: none;
-  transform: translateX(-50%);
-  border-radius: 0 0 2px 2px;
+  position: absolute; bottom: 2px; left: 50%;
+  width: 16px; height: 12px;
+  border: 1.8px solid currentColor; border-top: none;
+  transform: translateX(-50%); border-radius: 0 0 2px 2px;
 }
-
-/* --- Іконка ГАЛЕРЕЯ --- */
 .gal-frame {
-  position: absolute;
-  inset: 3px 1px;
-  border: 1.8px solid currentColor;
-  border-radius: 3px;
+  position: absolute; inset: 3px 1px;
+  border: 1.8px solid currentColor; border-radius: 3px;
 }
-
 .gal-mount {
-  position: absolute;
-  bottom: 3px;
-  left: 1px;
-  width: 14px;
-  height: 9px;
-  border: 1.8px solid currentColor;
-  border-bottom: none;
-  border-right: none;
+  position: absolute; bottom: 3px; left: 1px;
+  width: 14px; height: 9px;
+  border: 1.8px solid currentColor; border-bottom: none; border-right: none;
   border-radius: 9px 0 0 0;
 }
-
 .gal-sun {
-  position: absolute;
-  top: 6px;
-  right: 5px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  border: 1.6px solid currentColor;
+  position: absolute; top: 6px; right: 5px;
+  width: 5px; height: 5px; border-radius: 50%; border: 1.6px solid currentColor;
 }
-
-/* --- Іконка АНАЛІТИКА --- */
-.icon-analytics {
-  align-items: flex-end;
-  gap: 3px;
-  padding-bottom: 4px;
-}
-
-.icon-analytics .bar {
-  display: block;
-  width: 4px;
-  background: currentColor;
-  border-radius: 2px;
-}
-
+.icon-analytics { align-items: flex-end; gap: 3px; padding-bottom: 4px; }
+.icon-analytics .bar { display: block; width: 4px; background: currentColor; border-radius: 2px; }
 .icon-analytics .b1 { height: 8px; }
 .icon-analytics .b2 { height: 13px; }
 .icon-analytics .b3 { height: 19px; }
 
-/* --- Іконка НАЛАШТУВАННЯ - повзунки як на iPhone, без шестерні --- */
+/* Іконка НАЛАШТУВАННЯ - повзунки як на iPhone, без шестерні */
 .icon-settings {
   flex-direction: column;
   align-items: stretch;
@@ -424,129 +452,45 @@ header.header,
   gap: 0;
   padding: 2px 1px;
 }
-
-.slider-row {
-  position: relative;
-  width: 24px;
-  height: 7px;
-  display: block;
-}
-
+.slider-row { position: relative; width: 24px; height: 7px; display: block; }
 .slider-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1.8px;
-  background: currentColor;
-  border-radius: 2px;
-  transform: translateY(-50%);
+  content: ""; position: absolute; left: 0; right: 0; top: 50%;
+  height: 1.8px; background: currentColor; border-radius: 2px; transform: translateY(-50%);
 }
-
 .slider-row::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fff;
-  border: 1.8px solid currentColor;
-  transform: translateY(-50%);
-  box-sizing: border-box;
+  content: ""; position: absolute; top: 50%;
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #fff; border: 1.8px solid currentColor;
+  transform: translateY(-50%); box-sizing: border-box;
 }
-
 .slider-row.s1::after { left: 2px; }
 .slider-row.s2::after { left: 11px; }
 .slider-row.s3::after { left: 16px; }
+.gear-circle, .gear-dot { display: none !important; }
 
-/* Старі шестерні - ховаємо */
-.gear-circle,
-.gear-dot {
-  display: none !important;
-}
-
-/* === Кнопка Налаштувати вигляд — як на скріні, справа від заголовка === */
-.category-head {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-  border-bottom: 1px solid #eee !important;
-  padding-bottom: 10px !important;
-  margin: 24px 0 8px !important;
-}
-
-/* ВИПРАВЛЕНО: сильніше правило, ніж #list h3 — інакше лишається друга лінія */
-#list .category-head h3 {
-  margin: 0 !important;
-  border: none !important;
-  padding: 0 !important;
-}
-
-.customize-btn {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #fff;
-  border: 1px solid #e3e3e3;
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-family: system-ui, -apple-system, sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: #2b2b2b;
-  cursor: pointer;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.customize-btn:active {
-  background: #f7f7f5;
-}
-
-.customize-btn.is-active {
-  border-color: #8f9a5a !important;
-  color: #8f9a5a !important;
-}
-
-.customize-icon {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  width: 24px;
-  flex-shrink: 0;
-}
-
-/* === СТРІЛКИ ↑ ↓ — СКРИТІ, поки не натиснута Налаштувати вигляд === */
-#list .move-btn {
-  display: none !important;
-}
-
-#list.show-order .move-btn {
-  display: inline-flex !important;
-  align-items: center;
-  justify-content: center;
+/* Компʼютер: картки в 2 колонки */
+@media (min-width: 701px) {
+  #list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+    align-items: start;
+  }
+  #list .category-head { grid-column: 1 / -1; }
+  #list .item.shoot-card { margin: 0 0 18px !important; }
+  .gallery-top-title { font-size: 36px; }
 }
 
 @media (max-width: 600px) {
-  .category-head h3 {
-    font-size: 17px !important;
-  }
-  .customize-btn {
-    padding: 7px 10px;
-    font-size: 13px;
-  }
-
-  #list:not(.show-order) .item-actions,
-  #list:not(.show-order) .item > div:last-child {
-    grid-template-columns: 1fr 1fr !important;
-  }
-
-  #list.show-order .item-actions,
-  #list.show-order .item > div:last-child {
-    grid-template-columns: 44px 44px 1fr 1fr !important;
-  }
+  .gallery-top-title { font-size: 30px; }
+  .gallery-add-btn { font-size: 14px; padding: 11px 14px; }
+  #list .item-thumb { width: 118px !important; height: 162px !important; }
+  .shoot-title { font-size: 19px; }
+  .category-head h3 { font-size: 20px !important; }
+  .customize-btn { padding: 7px 10px; font-size: 13px; }
+  #list:not(.show-order) .item-actions { grid-template-columns: 1fr 1fr !important; }
+  #list.show-order .item-actions { grid-template-columns: 44px 44px 1fr 1fr !important; }
+  #save-order-bar { flex-direction: column; align-items: stretch; }
+  #save-order-buttons { width: 100%; }
+  #save-order-buttons button { flex: 1; }
 }
