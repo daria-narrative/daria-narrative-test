@@ -121,12 +121,12 @@ header.header,
   cursor: pointer;
 }
 
-/* === Кнопка Налаштувати вигляд — справа від заголовка === */
+/* === Кнопка Налаштувати вигляд — МЕНША === */
 .category-head {
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 12px !important;
+  gap: 10px !important;
   margin: 22px 0 14px !important;
   padding: 0 !important;
   border: none !important;
@@ -144,13 +144,13 @@ header.header,
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #fff;
   border: 1px solid #e3e3e3;
-  border-radius: 10px;
-  padding: 8px 12px;
+  border-radius: 9px;
+  padding: 6px 9px;
   font-family: system-ui, -apple-system, sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   color: #2b2b2b;
   cursor: pointer;
@@ -168,7 +168,7 @@ header.header,
   display: flex;
   flex-direction: column;
   gap: 0;
-  width: 24px;
+  width: 20px;
   flex-shrink: 0;
 }
 
@@ -263,29 +263,31 @@ header.header,
   font-size: 13px !important;
 }
 
-/* Значок галереї — рамка CSS */
+/* Значок галереї — як на зразку: рамка + сонечко-кружечок */
 .shoot-count::before {
   content: "" !important;
   display: inline-block !important;
-  width: 16px !important;
-  height: 12px !important;
+  width: 18px !important;
+  height: 13px !important;
   flex-shrink: 0;
   border: 1.4px solid #555 !important;
   border-radius: 2px !important;
   box-sizing: border-box !important;
-  background: transparent !important;
   margin: 0 !important;
+  background-color: transparent !important;
+  background-repeat: no-repeat !important;
+  background-image: radial-gradient(circle at 13px 3.5px, transparent 0 1.1px, #555 1.1px 2.1px, transparent 2.1px) !important;
 }
-/* Гора + сонечко всередині рамки — без відʼємних margin */
+/* Дві гори всередині рамки */
 .shoot-count::after {
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  left: 3px !important;
-  top: 50% !important;
-  width: 7px !important;
-  height: 7px !important;
-  margin-top: -1px !important;
+  left: 2px !important;
+  top: calc(50% + 1px) !important;
+  width: 6px !important;
+  height: 6px !important;
+  margin: 0 !important;
   border: 1.2px solid #555 !important;
   border-right: none !important;
   border-bottom: none !important;
@@ -293,28 +295,28 @@ header.header,
   transform: rotate(45deg) !important;
   box-sizing: border-box !important;
   background: transparent !important;
-  box-shadow: 6px -6px 0 -2px #fff, 6px -6px 0 -1px #555 !important;
+  box-shadow: 5px 0 0 -1px #fff, 5px 0 0 0 #555 !important;
 }
 
-/* Опубліковано — МЕНШЕ, як на зразку */
+/* Опубліковано — менше */
 .shoot-status {
   display: inline-flex !important;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   background: #f3f5e6 !important;
   color: #6a7432 !important;
-  font-size: 11px !important;
+  font-size: 10px !important;
   line-height: 1.2 !important;
   font-weight: 600;
-  padding: 4px 9px !important;
+  padding: 3px 8px !important;
   border-radius: 999px !important;
   font-family: system-ui, -apple-system, sans-serif;
   white-space: nowrap;
 }
 .shoot-status::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #8f9a5a;
   flex-shrink: 0;
@@ -625,8 +627,8 @@ header.header,
     font-size: 20px !important;
   }
   .customize-btn {
-    padding: 7px 10px;
-    font-size: 13px;
+    padding: 6px 8px;
+    font-size: 11px;
   }
   #list:not(.show-order) .item-actions {
     grid-template-columns: 1fr 1fr !important;
@@ -644,50 +646,4 @@ header.header,
   #save-order-buttons button {
     flex: 1;
   }
-}
-/* === Новий значок галереї + ще менше Опубліковано === */
-
-/* Опубліковано — ще менше */
-#list .shoot-status {
-  font-size: 10px !important;
-  line-height: 1.2 !important;
-  padding: 3px 8px !important;
-  gap: 4px !important;
-}
-#list .shoot-status::before {
-  width: 5px !important;
-  height: 5px !important;
-}
-
-/* Значок — чиста рамка, без гори */
-#list .shoot-count::before {
-  content: "" !important;
-  display: inline-block !important;
-  width: 17px !important;
-  height: 13px !important;
-  flex-shrink: 0;
-  border: 1.4px solid #555 !important;
-  border-radius: 2px !important;
-  box-sizing: border-box !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transform: none !important;
-  margin: 0 !important;
-}
-
-/* Сонечко в правому верхньому куті рамки */
-#list .shoot-count::after {
-  content: "" !important;
-  display: block !important;
-  position: absolute !important;
-  left: 11px !important;
-  top: calc(50% - 4px) !important;
-  width: 3.5px !important;
-  height: 3.5px !important;
-  margin: 0 !important;
-  border: none !important;
-  border-radius: 50% !important;
-  background: #555 !important;
-  box-shadow: none !important;
-  transform: none !important;
 }
