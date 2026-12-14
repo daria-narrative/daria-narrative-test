@@ -111,7 +111,7 @@ galleryTop.appendChild(leftCol);
 galleryTop.appendChild(addBtn);
 if (list && list.parentNode) list.parentNode.insertBefore(galleryTop, list);
 
-// --- Фільтр: Всі серії / Портфоліо / Love Story / Індивідуальні ---
+// --- Фільтр: Всі серії / Портфоліо / + категорії з бази ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
@@ -123,44 +123,47 @@ if (!filterBar) {
 
   const filterSelect = document.createElement("select");
   filterSelect.id = "category-filter";
-
-  const optAll = document.createElement("option");
-  optAll.value = "all";
-  optAll.textContent = "Всі серії";
-
-  const optPortfolio = document.createElement("option");
-  optPortfolio.value = "portfolio";
-  optPortfolio.textContent = "Портфоліо";
-
-  const optLove = document.createElement("option");
-  optLove.value = "lovestory";
-  optLove.textContent = "Love Story";
-
-  const optInd = document.createElement("option");
-  optInd.value = "individual";
-  optInd.textContent = "Індивідуальні";
-
-  filterSelect.appendChild(optAll);
-  filterSelect.appendChild(optPortfolio);
-  filterSelect.appendChild(optLove);
-  filterSelect.appendChild(optInd);
   filterSelect.value = currentFilter;
   filterSelect.addEventListener("change", function() { setFilter(filterSelect.value); });
 
   filterBar.appendChild(filterLabel);
   filterBar.appendChild(filterSelect);
-} else {
-  // Якщо фільтр вже є в HTML — додаємо Портфоліо, якщо його нема
-  const sel = filterBar.querySelector("#category-filter");
-  if (sel && !sel.querySelector('option[value="portfolio"]')) {
-    const optPortfolio = document.createElement("option");
-    optPortfolio.value = "portfolio";
-    optPortfolio.textContent = "Портфоліо";
-    sel.insertBefore(optPortfolio, sel.querySelector('option[value="lovestory"]') || null);
-  }
 }
 if (list && list.parentNode && filterBar) {
   list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
+}
+
+// ФІКС: перебудовуємо фільтр з реальних назв категорій з бази,
+// щоб Змінити назву в Портфоліо міняло і фільтр
+function rebuildFilterOptions() {
+  const sel = document.getElementById("category-filter");
+  if (!sel) return;
+  const keep = sel.value || currentFilter;
+  sel.innerHTML = "";
+
+  const optAll = document.createElement("option");
+  optAll.value = "all";
+  optAll.textContent = "Всі серії";
+  sel.appendChild(optAll);
+
+  const optPortfolio = document.createElement("option");
+  optPortfolio.value = "portfolio";
+  optPortfolio.textContent = "Портфоліо";
+  sel.appendChild(optPortfolio);
+
+  categories.forEach(function(cat) {
+    const opt = document.createElement("option");
+    opt.value = cat.slug;
+    opt.textContent = cat.title;
+    sel.appendChild(opt);
+  });
+
+  if ([...sel.options].some(function(o) { return o.value === keep; })) {
+    sel.value = keep;
+  } else {
+    sel.value = "all";
+    currentFilter = "all";
+  }
 }
 
 function setFilter(filter) {
@@ -248,7 +251,9 @@ function showSaveBar(mode) {
 function categoryLabel(category) {
   const found = categories.find(function(c) { return c.slug === category; });
   if (found) return found.title;
-  return category === "lovestory" ? "Love Story" : "Індивідуальна зйомка";
+  if (category === "lovestory") return "Love Story";
+  if (category === "individual") return "Індивідуальна зйомка";
+  return category;
 }
 
 function getStoragePath(url) {
@@ -341,6 +346,7 @@ async function loadPhotoshoots() {
     }
     items = res.data || [];
     await loadCategories();
+    rebuildFilterOptions();
     hasUnsavedOrder = false;
     hasUnsavedCategoryOrder = false;
     showSaveBar("hide");
@@ -678,6 +684,7 @@ async function editCategory(cat) {
     const res = await supabaseClient.from(CATEGORIES_TABLE).update({ title: title }).eq("id", realCat.id);
     if (res.error) throw res.error;
     realCat.title = title;
+    rebuildFilterOptions();
     renderList();
   } catch (err) {
     alert("Не вдалося: " + (err.message || err));
@@ -701,6 +708,7 @@ async function changeCategoryCover(cat) {
       const res = await supabaseClient.from(CATEGORIES_TABLE).update({ cover_url: url }).eq("id", realCat.id);
       if (res.error) throw res.error;
       realCat.cover_url = url;
+      rebuildFilterOptions();
       renderList();
     } catch (err) {
       alert("Не вдалося: " + (err.message || err));
@@ -719,6 +727,7 @@ async function deleteCategory(cat) {
   const res = await supabaseClient.from(CATEGORIES_TABLE).delete().eq("id", cat.id);
   if (res.error) { alert("Не вдалося: " + res.error.message); return; }
   categories = categories.filter(function(c) { return c.id !== cat.id; });
+  rebuildFilterOptions();
   renderList();
 }
 
@@ -729,6 +738,7 @@ async function addCategory() {
   const res = await supabaseClient.from(CATEGORIES_TABLE).insert([{ slug: slug, title: title.trim(), cover_url: "", sort_order: categories.length + 1 }]).select().single();
   if (res.error) { alert("Не вдалося: " + res.error.message); return; }
   categories.push(res.data);
+  rebuildFilterOptions();
   renderList();
 }
 
@@ -767,7 +777,8 @@ function renderList() {
       const group = items.filter(function(i) { return i.category === slug; });
       if (group.length) renderCategory(categoryLabel(slug), group);
     });
-  } else if (currentFilter === "lovestory" || currentFilter === "individual") {
+  } else {
+    // ФІКС: будь-яка категорія з фільтру, а не тільки lovestory / individual
     const group = items.filter(function(i) { return i.category === currentFilter; });
     if (!group.length) list.textContent = "Поки що немає зйомок в цій категорії.";
     else renderCategory(categoryLabel(currentFilter), group);
