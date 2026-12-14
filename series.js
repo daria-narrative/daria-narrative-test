@@ -11,10 +11,19 @@ const btnNext = document.getElementById("lightboxNext");
 let images = [];
 let currentIndex = 0;
 
-// ФІКС: не падаємо на першому рядку, якщо publicDb ще нема —
-// беремо будь-який доступний клієнт, а якщо нема жодного — показуємо помилку, а не зависаємо
+// ВИПРАВЛЕНО: window.supabase — це БІБЛІОТЕКА, в неї немає .from().
+// Беремо тільки той об'єкт, в якого .from — реально функція
 function getDb() {
-  return window.publicDb || window.supabaseClient || window.supabase || null;
+  const candidates = [
+    window.publicDb,
+    window.supabaseClient,
+    window.publicSupabase,
+    window.db,
+  ];
+  for (const c of candidates) {
+    if (c && typeof c.from === "function") return c;
+  }
+  return null;
 }
 
 function hideLoading() {
@@ -25,6 +34,8 @@ function showError(text) {
   hideLoading();
   if (errorEl) {
     if (text) errorEl.textContent = text;
+    // ВИПРАВЛЕНО: знімаємо hidden, бо в CSS там !important і помилку не було видно
+    errorEl.classList.remove("hidden");
     errorEl.style.display = "block";
   }
   if (feedEl) feedEl.innerHTML = "";
@@ -73,7 +84,7 @@ async function loadSeries() {
 
     const db = getDb();
     if (!db) {
-      showError("Не вдалося підключитися до бази. Перевір підключення Supabase в series.html.");
+      showError("Не вдалося підключитися до бази. В public-supabase.js клієнт не створений.");
       return;
     }
 
@@ -85,7 +96,7 @@ async function loadSeries() {
       .eq("status", "published")
       .maybeSingle();
 
-    // 2. ФІКС: якщо не знайшли як published — пробуємо без фільтру статусу.
+    // 2. Якщо не знайшли як published — пробуємо без фільтру статусу.
     // Це рятує Перегляд чернетки з адмінки і випадок, коли id в базі число, а в посиланні рядок
     if ((!res || res.error || !res.data) && !isNaN(Number(id))) {
       const res2 = await db
@@ -142,7 +153,7 @@ async function loadSeries() {
     hideLoading();
     if (errorEl) errorEl.style.display = "none";
   } catch (err) {
-    // ФІКС: будь-яка помилка більше не лишає вічне "Завантаження..."
+    // Будь-яка помилка більше не лишає вічне "Завантаження..."
     showError("Не вдалося завантажити: " + (err && err.message ? err.message : err));
   }
 }
