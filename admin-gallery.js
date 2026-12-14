@@ -243,43 +243,68 @@ function getStoragePath(url) {
   return decodeURIComponent(url.split(marker)[1]);
 }
 
-async function loadPhotoshoots() {
-  if (hasUnsavedOrder) {
-    const ok = confirm("У тебе є незбережені зміни порядку. Завантажити заново і втратити їх?");
-    if (!ok) return;
-  }
+// --- НОВЕ: Налаштувати вигляд = показати / сховати стрілки порядку ---
+function toggleCustomizeView(btn) {
   if (!list) return;
-  list.textContent = "Завантаження…";
-  try {
-    const res = await supabaseClient
-      .from(TABLE)
-      .select("*")
-      .order("category", { ascending: true })
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: false });
-
-    if (res.error) {
-      list.textContent = "Не вдалося завантажити: " + res.error.message;
-      return;
-    }
-    items = res.data || [];
-    hasUnsavedOrder = false;
-    showSaveBar("hide");
-    renderList();
-  } catch (err) {
-    list.textContent = "Не вдалося завантажити: " + (err.message || err);
+  const show = list.classList.toggle("show-order");
+  const allBtns = document.querySelectorAll(".customize-btn");
+  for (let i = 0; i < allBtns.length; i++) {
+    allBtns[i].classList.toggle("is-active", show);
   }
+  if (btn) btn.classList.toggle("is-active", show);
 }
 
 function renderCategory(title, categoryItems) {
   if (!categoryItems.length) return;
 
+  const headRow = document.createElement("div");
+  headRow.className = "category-head";
+  headRow.style.display = "flex";
+  headRow.style.alignItems = "center";
+  headRow.style.justifyContent = "space-between";
+  headRow.style.gap = "12px";
+  headRow.style.margin = "24px 0 8px";
+  headRow.style.paddingBottom = "10px";
+  headRow.style.borderBottom = "1px solid #eee";
+
   const heading = document.createElement("h3");
   heading.textContent = title + " (" + categoryItems.length + ")";
-  heading.style.margin = "24px 0 8px";
+  heading.style.margin = "0";
   heading.style.fontFamily = "'Georgia', 'Times New Roman', serif";
   heading.style.fontSize = "18px";
-  list.appendChild(heading);
+  heading.style.border = "none";
+  heading.style.padding = "0";
+
+  const customizeBtn = document.createElement("button");
+  customizeBtn.type = "button";
+  customizeBtn.className = "customize-btn";
+  if (list && list.classList.contains("show-order")) customizeBtn.classList.add("is-active");
+  customizeBtn.setAttribute("aria-label", "Налаштувати вигляд");
+  customizeBtn.addEventListener("click", function() { toggleCustomizeView(customizeBtn); });
+
+  const customizeIcon = document.createElement("span");
+  customizeIcon.className = "customize-icon";
+  customizeIcon.setAttribute("aria-hidden", "true");
+
+  const row1 = document.createElement("span");
+  row1.className = "slider-row s1";
+  const row2 = document.createElement("span");
+  row2.className = "slider-row s2";
+  const row3 = document.createElement("span");
+  row3.className = "slider-row s3";
+  customizeIcon.appendChild(row1);
+  customizeIcon.appendChild(row2);
+  customizeIcon.appendChild(row3);
+
+  const customizeText = document.createElement("span");
+  customizeText.textContent = "Налаштувати вигляд";
+
+  customizeBtn.appendChild(customizeIcon);
+  customizeBtn.appendChild(customizeText);
+
+  headRow.appendChild(heading);
+  headRow.appendChild(customizeBtn);
+  list.appendChild(headRow);
 
   categoryItems.forEach(function(item, index) {
     const globalIndex = items.indexOf(item);
@@ -309,14 +334,14 @@ function renderCategory(title, categoryItems) {
 
     const upBtn = document.createElement("button");
     upBtn.type = "button";
-    upBtn.className = "btn-outline";
+    upBtn.className = "btn-outline move-btn";
     upBtn.textContent = "↑";
     upBtn.disabled = index === 0;
     upBtn.addEventListener("click", function() { movePhotoshoot(globalIndex, -1, item.category); });
 
     const downBtn = document.createElement("button");
     downBtn.type = "button";
-    downBtn.className = "btn-outline";
+    downBtn.className = "btn-outline move-btn";
     downBtn.textContent = "↓";
     downBtn.disabled = index === categoryItems.length - 1;
     downBtn.addEventListener("click", function() { movePhotoshoot(globalIndex, 1, item.category); });
@@ -352,7 +377,9 @@ function renderCategory(title, categoryItems) {
 
 function renderList() {
   if (!list) return;
+  const wasShowOrder = list.classList.contains("show-order");
   list.innerHTML = "";
+  if (wasShowOrder) list.classList.add("show-order");
   if (!items || items.length === 0) {
     list.textContent = "Поки що немає фотосесій.";
     return;

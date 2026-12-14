@@ -467,3 +467,104 @@ header.header,
 .gear-dot {
   display: none !important;
 }
+/* === Кнопка Налаштувати вигляд — як на скріні, справа від заголовка === */
+.category-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+
+.category-head h3 {
+  margin: 0 !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+.customize-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #2b2b2b;
+  cursor: pointer;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.customize-btn:active {
+  background: #f7f7f5;
+}
+
+.customize-btn.is-active {
+  border-color: #8f9a5a !important;
+  color: #8f9a5a !important;
+}
+
+.customize-icon {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 24px;
+  flex-shrink: 0;
+}
+
+/* === СТРІЛКИ ↑ ↓ — СКРИТІ, поки не натиснута Налаштувати вигляд === */
+#list .move-btn {
+  display: none !important;
+}
+
+#list.show-order .move-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Верх лишається прибраним: ні лого, ні значка акаунта */
+.header,
+header.header,
+.brand,
+.brand-title,
+.brand-logo,
+.profile-btn,
+.profile-head,
+.profile-shoulders,
+.account-btn,
+.account-icon,
+.subtitle {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* Коли стрілки скриті — на телефоні кнопки стають 2 в ряд, а не 4 */
+@media (max-width: 600px) {
+  .category-head h3 {
+    font-size: 17px !important;
+  }
+  .customize-btn {
+    padding: 7px 10px;
+    font-size: 13px;
+  }
+
+  #list:not(.show-order) .item-actions,
+  #list:not(.show-order) .item > div:last-child {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  #list.show-order .item-actions,
+  #list.show-order .item > div:last-child {
+    grid-template-columns: 44px 44px 1fr 1fr !important;
+  }
+}
