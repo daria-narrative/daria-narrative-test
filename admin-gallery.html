@@ -15,7 +15,27 @@
           <div class="gallery-top-title">Ваші зйомки</div>
           <div class="gallery-top-sub">Зберігайте та керуйте своїми фотосесіями.</div>
         </div>
-        <a class="gallery-add-btn" href="admin-upload.html">+ Додати зйомку</a>
+
+        <!-- КНОПКА + ДОДАТИ — тепер меню з 2 пунктів -->
+        <div class="add-menu-wrap" id="add-menu-wrap">
+          <button type="button" class="gallery-add-btn" id="add-menu-btn" aria-haspopup="true" aria-expanded="false">+ Додати <span class="add-menu-arrow" aria-hidden="true">▾</span></button>
+          <div class="add-menu" id="add-menu" hidden>
+            <a class="add-menu-item" href="admin-upload.html">
+              <span class="add-menu-item-icon" aria-hidden="true">📸</span>
+              <span class="add-menu-item-text">
+                <span class="add-menu-item-title">Додати зйомку</span>
+                <span class="add-menu-item-sub">Нова фотосесія в категорію</span>
+              </span>
+            </a>
+            <a class="add-menu-item" href="admin-category.html">
+              <span class="add-menu-item-icon" aria-hidden="true">🗂</span>
+              <span class="add-menu-item-text">
+                <span class="add-menu-item-title">Додати категорію в Портфоліо</span>
+                <span class="add-menu-item-sub">Нова плитка в Портфоліо на сайті</span>
+              </span>
+            </a>
+          </div>
+        </div>
       </div>
 
       <!-- ПЕРЕМИКАЧ ВИГЛЯДУ: зверху Телефон, знизу Компʼютер. JS показує його тільки в режимі Налаштувати вигляд -->

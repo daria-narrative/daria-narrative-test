@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Категорія — Адмінка</title>
+  <link rel="stylesheet" href="admin.css?v=1">
+  <link rel="stylesheet" href="admin-category.css?v=1">
+</head>
+<body>
+  <main class="container">
+    <div class="card">
+      <!-- Верх: як в адмінці, без daria.narrative і без дублю -->
+      <div class="category-top">
+        <a href="admin-gallery.html?filter=portfolio" class="category-back" aria-label="Назад до Портфоліо">← Портфоліо</a>
+        <h1 class="category-page-title" id="page-title">Нова категорія</h1>
+        <p class="category-page-sub" id="page-sub">Додай нову плитку в Портфоліо на сайті.</p>
+      </div>
+
+      <form id="category-form" novalidate>
+        <!-- Назва -->
+        <label class="field-label" for="cat-title">Назва категорії</label>
+        <input type="text" id="cat-title" name="title" placeholder="Наприклад: Мотоцикли" autocomplete="off" required>
+
+        <p class="field-hint">Назва лишається українською. Посилання (slug) зробиться саме, латиницею — наприклад: Мотоцикли → motocikli.</p>
+
+        <!-- Обкладинка -->
+        <label class="field-label">Фото обкладинки</label>
+
+        <!-- Превʼю — як плитка в Портфоліо -->
+        <div class="cover-preview" id="cover-preview">
+          <img id="cover-preview-img" src="" alt="" hidden>
+          <span class="cover-preview-empty" id="cover-preview-empty">Поки нема фото<br><small>Плитка в Портфоліо буде без фото</small></span>
+          <span class="cover-preview-title" id="cover-preview-title">Назва категорії</span>
+        </div>
+
+        <div class="cover-actions">
+          <label class="btn-outline cover-btn" for="cat-cover">Вибрати фото</label>
+          <input type="file" id="cat-cover" accept="image/*" hidden>
+          <button type="button" class="btn-outline cover-btn" id="remove-cover-btn" hidden>Прибрати фото</button>
+        </div>
+        <p class="field-hint">Фото завантажиться в Storage тільки після натискання «Зберегти».</p>
+
+        <!-- Порядок -->
+        <label class="field-label" for="cat-order">Порядок в Портфоліо</label>
+        <input type="number" id="cat-order" name="sort_order" min="1" step="1" value="1">
+        <p class="field-hint">1 — перша плитка в Портфоліо, 2 — друга, і так далі.</p>
+
+        <p class="form-error" id="form-error" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-save" id="save-btn">Зберегти</button>
+          <a href="admin-gallery.html?filter=portfolio" class="btn-outline btn-cancel">Скасувати</a>
+        </div>
+
+        <button type="button" class="btn-delete-cat" id="delete-btn" hidden>Видалити категорію</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Нижня панель — та сама, як на інших сторінках адмінки -->
+  <nav class="bottom-nav" aria-label="Навігація адмінки">
+    <a href="index.html" class="nav-item">
+      <span class="nav-icon"><span class="home-roof"></span><span class="home-body"></span></span>
+      <span>Головна</span>
+    </a>
+    <a href="admin-gallery.html" class="nav-item active">
+      <span class="nav-icon"><span class="gal-frame"></span><span class="gal-mount"></span><span class="gal-sun"></span></span>
+      <span>Галерея</span>
+    </a>
+    <a href="admin.html" class="nav-item">
+      <span class="nav-icon icon-analytics"><span class="bar b1"></span><span class="bar b2"></span><span class="bar b3"></span></span>
+      <span>Аналітика</span>
+    </a>
+    <a href="admin-settings.html" class="nav-item">
+      <span class="nav-icon icon-settings"><span class="slider-row s1"></span><span class="slider-row s2"></span><span class="slider-row s3"></span></span>
+      <span>Налаштування</span>
+    </a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="public-supabase.js?v=1"></script>
+  <script src="admin-category.js?v=1"></script>
+</body>
+</html>

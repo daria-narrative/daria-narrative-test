@@ -1,0 +1,491 @@
+/* admin-category.css — Додати / Редагувати категорію, в стилі галереї */
+
+/* Білий фон, як в галереї */
+html, body, main.container {
+  background: #fff !important;
+  background-color: #fff !important;
+}
+body {
+  padding-bottom: 132px !important;
+}
+.card {
+  background: #fff !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Навігація зверху — ховаємо, лишається тільки нижня пігулка */
+#admin-nav {
+  display: none !important;
+}
+
+/* === ВЕРХ ПРИБРАНО: ні лого, ні значка акаунта === */
+.header,
+header.header,
+.brand,
+.brand-title,
+.brand-logo,
+.profile-btn,
+.profile-head,
+.profile-shoulders,
+.account-btn,
+.account-icon,
+.subtitle {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+}
+
+/* === ВЕРХ СТОРІНКИ === */
+.category-top {
+  padding: 10px 0 18px;
+  margin: 2px 0 0;
+  background: #fff !important;
+  border: none !important;
+  border-bottom: 1px solid #eee !important;
+}
+.category-back {
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6f6a5e;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.category-back:active {
+  color: #8f9a5a;
+}
+.category-page-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.2px;
+  color: #1a1a1a;
+  margin: 0;
+}
+.category-page-sub {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #6f6a5e;
+  margin: 6px 0 0;
+}
+
+/* === ФОРМА === */
+#category-form {
+  padding: 22px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.field-label {
+  display: block;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #2b2b2b;
+  margin: 0 0 10px;
+}
+#cat-title,
+#cat-order {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e5e5e5;
+  font-size: 16px;
+  font-family: Georgia, "Times New Roman", serif;
+  background: #fff;
+  color: #1c1c1c;
+  outline: none;
+}
+#cat-title:focus,
+#cat-order:focus {
+  border-color: #8f9a5a;
+}
+.field-hint {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6f6a5e;
+  margin: 8px 0 22px;
+}
+
+/* === ПРЕВʼЮ ОБКЛАДИНКИ — як плитка в Портфоліо === */
+.cover-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f2f2f2;
+  border: 1px solid #f0f0f0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+#cover-preview-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#cover-preview-img[hidden] {
+  display: none !important;
+}
+.cover-preview-empty {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: #8a8a8e;
+  text-align: center;
+  padding: 0 16px;
+}
+.cover-preview-empty small {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12px;
+  color: #8a8a8e;
+}
+.cover-preview-empty[hidden] {
+  display: none !important;
+}
+.cover-preview-title {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: #fff;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cover-preview::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent);
+  pointer-events: none;
+}
+
+.cover-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.cover-btn {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+.cover-btn[hidden] {
+  display: none !important;
+}
+
+/* === КНОПКИ ФОРМИ === */
+.btn-outline {
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  color: #222;
+  font-weight: 500;
+  font-size: 13px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.form-error {
+  background: #fdecea;
+  color: #b3261e;
+  border: 1px solid #f0a0a0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0 0 16px;
+}
+.form-error[hidden] {
+  display: none !important;
+}
+.form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.btn-save {
+  flex: 1;
+  min-height: 48px;
+  background: #8f9a5a;
+  border: none;
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 12px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-save:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn-cancel {
+  flex: 1;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  border-radius: 999px;
+  box-sizing: border-box;
+}
+.btn-delete-cat {
+  margin-top: 16px;
+  min-height: 42px;
+  width: 100%;
+  background: #a8b47e;
+  border: 1px solid #a8b47e;
+  color: #fff;
+  font-weight: 500;
+  font-size: 13px;
+  border-radius: 12px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.btn-delete-cat[hidden] {
+  display: none !important;
+}
+
+/* === НИЖНЯ ПАНЕЛЬ - ЯК НА IPHONE, ПЛАВАЮЧА ПІГУЛКА === */
+.bottom-nav {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 999;
+  width: calc(100% - 24px);
+  max-width: 430px;
+  background: rgba(255, 255, 255, 0.92) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 28px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  display: flex !important;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 8px 8px 6px;
+  box-sizing: border-box;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none !important;
+  color: #8a8a8e;
+  font-family: -apple-system, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+  line-height: 1.2;
+  padding: 2px 0 0;
+  border-radius: 20px;
+}
+.nav-item.active {
+  color: #8f9a5a;
+  font-weight: 500;
+}
+.nav-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-sizing: border-box;
+  background: transparent !important;
+  border: none !important;
+}
+.nav-item.active .nav-icon {
+  background: transparent !important;
+  border: none !important;
+}
+.nav-item.active::after {
+  content: "";
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #8f9a5a;
+  margin-top: 1px;
+}
+.home-roof {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 17px;
+  height: 17px;
+  border: 1.6px solid currentColor;
+  border-right: none;
+  border-bottom: none;
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+.home-body {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 16px;
+  height: 12px;
+  border: 1.6px solid currentColor;
+  border-top: none;
+  transform: translateX(-50%);
+  border-radius: 0 0 2px 2px;
+}
+.gal-frame {
+  position: absolute;
+  inset: 4px 2px;
+  border: 1.4px solid currentColor;
+  border-radius: 2px;
+}
+.gal-mount {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  width: 7px;
+  height: 7px;
+  border: 1.3px solid currentColor;
+  border-right: none;
+  border-bottom: none;
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+.gal-sun {
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  border: 1.3px solid currentColor;
+}
+.icon-analytics {
+  align-items: flex-end;
+  gap: 3px;
+  padding-bottom: 4px;
+}
+.icon-analytics .bar {
+  display: block;
+  width: 4px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.icon-analytics .b1 {
+  height: 8px;
+}
+.icon-analytics .b2 {
+  height: 13px;
+}
+.icon-analytics .b3 {
+  height: 19px;
+}
+.icon-settings {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0;
+  padding: 2px 1px;
+}
+.slider-row {
+  position: relative;
+  width: 16px;
+  height: 6px;
+  display: block;
+}
+.slider-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1.4px;
+  background: currentColor;
+  border-radius: 2px;
+  transform: translateY(-50%);
+}
+.slider-row::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.4px solid currentColor;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+}
+.slider-row.s1::after {
+  left: 1px;
+}
+.slider-row.s2::after {
+  left: 7px;
+}
+.slider-row.s3::after {
+  left: 10px;
+}
+.gear-circle,
+.gear-dot {
+  display: none !important;
+}
+
+@media (min-width: 701px) {
+  .category-page-title {
+    font-size: 36px;
+  }
+  #category-form {
+    max-width: 560px;
+  }
+  .cover-preview {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 600px) {
+  .category-page-title {
+    font-size: 29px;
+  }
+  .form-actions {
+    flex-direction: column;
+  }
+  .btn-cancel {
+    width: 100%;
+  }
+}

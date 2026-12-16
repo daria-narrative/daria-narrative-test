@@ -113,7 +113,7 @@ function placeViewSwitcherUnderCategory() {
   }
 }
 
-// --- ВЕРХ: Ваші зйомки ---
+// --- ВЕРХ: Ваші зйомки — ЯК БУЛО, міняємо тільки кнопку на меню ---
 let galleryTop = document.getElementById("gallery-top");
 if (galleryTop) galleryTop.remove();
 
@@ -135,14 +135,61 @@ gallerySub.textContent = "Зберігайте та керуйте своїми 
 leftCol.appendChild(galleryTitle);
 leftCol.appendChild(gallerySub);
 
-const addBtn = document.createElement("a");
-addBtn.href = "admin-upload.html";
-addBtn.className = "gallery-add-btn";
-addBtn.textContent = "+ Додати зйомку";
+// ЗМІНА 1: замість одного посилання — обгортка + кнопка + меню з 2 пунктів
+const addMenuWrap = document.createElement("div");
+addMenuWrap.className = "add-menu-wrap";
+addMenuWrap.id = "add-menu-wrap";
+
+const addMenuBtn = document.createElement("button");
+addMenuBtn.type = "button";
+addMenuBtn.className = "gallery-add-btn";
+addMenuBtn.id = "add-menu-btn";
+addMenuBtn.setAttribute("aria-haspopup", "true");
+addMenuBtn.setAttribute("aria-expanded", "false");
+addMenuBtn.innerHTML = "+ Додати <span class=\"add-menu-arrow\" aria-hidden=\"true\">▾</span>";
+
+const addMenu = document.createElement("div");
+addMenu.className = "add-menu";
+addMenu.id = "add-menu";
+addMenu.hidden = true;
+
+const addShootLink = document.createElement("a");
+addShootLink.className = "add-menu-item";
+addShootLink.href = "admin-upload.html";
+addShootLink.innerHTML = "<span class=\"add-menu-item-icon\" aria-hidden=\"true\">📸</span><span class=\"add-menu-item-text\"><span class=\"add-menu-item-title\">Додати зйомку</span><span class=\"add-menu-item-sub\">Нова фотосесія в категорію</span></span>";
+
+const addCategoryLink = document.createElement("a");
+addCategoryLink.className = "add-menu-item";
+addCategoryLink.href = "admin-category.html";
+addCategoryLink.innerHTML = "<span class=\"add-menu-item-icon\" aria-hidden=\"true\">🗂</span><span class=\"add-menu-item-text\"><span class=\"add-menu-item-title\">Додати категорію в Портфоліо</span><span class=\"add-menu-item-sub\">Нова плитка в Портфоліо на сайті</span></span>";
+
+addMenu.appendChild(addShootLink);
+addMenu.appendChild(addCategoryLink);
+addMenuWrap.appendChild(addMenuBtn);
+addMenuWrap.appendChild(addMenu);
 
 galleryTop.appendChild(leftCol);
-galleryTop.appendChild(addBtn);
+galleryTop.appendChild(addMenuWrap);
 if (list && list.parentNode) list.parentNode.insertBefore(galleryTop, list);
+
+// ЗМІНА 2: тільки логіка відкрити / закрити меню, більше нічого
+function setAddMenu(open) {
+  if (!addMenu || !addMenuBtn) return;
+  addMenu.hidden = !open;
+  addMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+}
+addMenuBtn.addEventListener("click", function(e) {
+  e.stopPropagation();
+  setAddMenu(addMenu.hidden);
+});
+document.addEventListener("click", function(e) {
+  if (addMenu.hidden) return;
+  if (addMenu.contains(e.target) || addMenuBtn.contains(e.target)) return;
+  setAddMenu(false);
+});
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") setAddMenu(false);
+});
 
 // --- Фільтр: Всі серії / Портфоліо / + категорії з бази ---
 let filterBar = document.getElementById("filter-bar");
@@ -655,17 +702,14 @@ function renderPortfolio() {
       actions.appendChild(rightBtn);
     }
 
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.className = "btn-outline btn-edit";
-    editBtn.textContent = "Змінити назву";
-    editBtn.addEventListener("click", function() { editCategory(cat); });
-
-    const coverBtn = document.createElement("button");
-    coverBtn.type = "button";
-    coverBtn.className = "btn-outline btn-preview";
-    coverBtn.textContent = "Змінити фото";
-    coverBtn.addEventListener("click", function() { changeCategoryCover(cat); });
+    // ЗМІНА 3: кнопки Портфоліо тепер ведуть на окрему сторінку.
+    // Старі функції editCategory / changeCategoryCover / addCategory лишаються нижче в файлі, не видалені.
+    const editLink = document.createElement("a");
+    editLink.href = cat.is_fallback
+      ? "admin-category.html?slug=" + encodeURIComponent(cat.slug) + "&title=" + encodeURIComponent(cat.title)
+      : "admin-category.html?id=" + cat.id;
+    editLink.className = "btn-outline btn-edit";
+    editLink.textContent = "Редагувати";
 
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
@@ -673,8 +717,7 @@ function renderPortfolio() {
     deleteBtn.textContent = "Видалити";
     deleteBtn.addEventListener("click", function() { deleteCategory(cat); });
 
-    actions.appendChild(editBtn);
-    actions.appendChild(coverBtn);
+    actions.appendChild(editLink);
     actions.appendChild(deleteBtn);
 
     body.appendChild(name);
@@ -686,14 +729,13 @@ function renderPortfolio() {
     list.appendChild(row);
   });
 
-  // + Додати категорію
+  // + Додати категорію — веде на окрему сторінку
   const addRow = document.createElement("div");
   addRow.className = "item shoot-card add-category-card";
-  const addInner = document.createElement("button");
-  addInner.type = "button";
+  const addInner = document.createElement("a");
+  addInner.href = "admin-category.html";
   addInner.className = "btn-outline";
   addInner.textContent = "+ Додати категорію";
-  addInner.addEventListener("click", addCategory);
   addRow.appendChild(addInner);
   list.appendChild(addRow);
 }
@@ -709,6 +751,8 @@ function moveCategory(index, step) {
   renderList();
 }
 
+// Старі функції категорій — ЛИШАЄМО ЯК БУЛИ, не видаляємо, щоб нічого не поламати.
+// Зараз вони не викликаються з кнопок Портфоліо, бо кнопки ведуть на admin-category.html.
 async function editCategory(cat) {
   const newTitle = prompt("Нова назва категорії:", cat.title);
   if (newTitle === null) return;
