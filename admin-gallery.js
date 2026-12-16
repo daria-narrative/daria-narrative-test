@@ -26,6 +26,39 @@ if (oldAdd) oldAdd.remove();
 const oldDock = document.getElementById("bottom-dock");
 if (oldDock) oldDock.remove();
 
+// --- ВИПРАВЛЕНО: транслітерація для імен файлів в Storage ---
+// Supabase Storage не приймає кирилицю в ключі: category-мотоцикли-... = Invalid key.
+// Тому slug і ім'я файлу перекладаємо на латиницю, а назва категорії лишається українською.
+const CYRILLIC_MAP = {
+  а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye",
+  ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "y", к: "k", л: "l",
+  м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u",
+  ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ь: "",
+  ю: "yu", я: "ya", ё: "yo", ы: "y", э: "e", ъ: "", э: "e"
+};
+function transliterate(text) {
+  return String(text || "").split("").map(function(ch) {
+    const lower = ch.toLowerCase();
+    if (CYRILLIC_MAP[lower] !== undefined) {
+      const out = CYRILLIC_MAP[lower];
+      return ch === lower ? out : out.charAt(0).toUpperCase() + out.slice(1);
+    }
+    return ch;
+  }).join("");
+}
+function safeSlug(text) {
+  const s = transliterate(text || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return s || ("cat-" + Date.now());
+}
+function safeFileName(name) {
+  const raw = String(name || "photo");
+  const dot = raw.lastIndexOf(".");
+  const base = dot > 0 ? raw.slice(0, dot) : raw;
+  const ext = dot > 0 ? raw.slice(dot + 1).toLowerCase().replace(/[^a-z0-9]+/g, "") : "jpg";
+  const safeBase = transliterate(base).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "photo";
+  return safeBase + "." + (ext || "jpg");
+}
+
 // --- ПЕРЕМИКАЧ ВИГЛЯДУ: Телефон / Компʼютер ---
 const viewSwitcher = document.getElementById("view-switcher");
 function applyView(view) {
@@ -702,7 +735,8 @@ async function changeCategoryCover(cat) {
     if (!file) return;
     try {
       const realCat = await ensureRealCategory(cat);
-      const fileName = "category-" + realCat.slug + "-" + Date.now() + "-" + file.name;
+      // ВИПРАВЛЕНО: ім'я файлу тільки латиницею — мотоцикли -> motocikli, DSCF7180.JPG -> dscf7180.jpg
+      const fileName = "category-" + safeSlug(realCat.slug) + "-" + Date.now() + "-" + safeFileName(file.name);
       const up = await supabaseClient.storage.from(BUCKET).upload(fileName, file);
       if (up.error) throw up.error;
       const pub = supabaseClient.storage.from(BUCKET).getPublicUrl(fileName);
@@ -736,7 +770,9 @@ async function deleteCategory(cat) {
 async function addCategory() {
   const title = prompt("Назва нової категорії:");
   if (!title || !title.trim()) return;
-  const slug = title.trim().toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi, "-").replace(/^-+|-+$/g, "") || ("cat-" + Date.now());
+  // ВИПРАВЛЕНО: slug теж тільки латиницею — Мотоцикли -> motocikli, Песики -> pesiki
+  // Назва title лишається українською, міняється тільки slug для Storage і URL
+  const slug = safeSlug(title.trim());
   const res = await supabaseClient.from(CATEGORIES_TABLE).insert([{ slug: slug, title: title.trim(), cover_url: "", sort_order: categories.length + 1 }]).select().single();
   if (res.error) { alert("Не вдалося: " + res.error.message); return; }
   categories.push(res.data);
