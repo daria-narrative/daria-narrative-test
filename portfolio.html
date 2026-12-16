@@ -14,8 +14,10 @@
     .hidden { display: none !important; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
-  <script src="public-supabase.js" defer></script>
-  <script src="portfolio.js" defer></script>
+  <!-- ВИПРАВЛЕНО: додано ?v=3, щоб тягнувся новий файл з window.publicDb -->
+  <script src="public-supabase.js?v=3" defer></script>
+  <!-- ВИПРАВЛЕНО: додано ?v=3, щоб тягнувся новий файл, де всі картки ведуть на category.html -->
+  <script src="portfolio.js?v=3" defer></script>
 </head>
 <body>
 

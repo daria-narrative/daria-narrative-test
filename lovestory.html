@@ -14,8 +14,12 @@
     .hidden { display: none !important; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
-  <script src="public-supabase.js" defer></script>
-  <script src="lovestory.js" defer></script>
+  <!-- ВИПРАВЛЕНО: додано ?v=3 -->
+  <script src="public-supabase.js?v=3" defer></script>
+  <!-- ВИПРАВЛЕНО: додано ?v=2 — новий файл з getDb() і м'яким фільтром -->
+  <script src="lovestory.js?v=2" defer></script>
+  <!-- ВИПРАВЛЕНО: portfolio.js тільки для меню, з defer і версією, щоб не запускався раніше за базу -->
+  <script src="portfolio.js?v=3" defer></script>
 </head>
 <body>
 
@@ -73,7 +77,5 @@
     </div>
     <p class="copyright">© Дарʼя Гончаренко</p>
   </footer>
-
-  <script src="portfolio.js"></script>
 </body>
 </html>
