@@ -1,4 +1,5 @@
 const TABLE = "photoshoots";
+const CATEGORIES_TABLE = "categories";
 const BUCKET = "photos";
 const MAX_SIZE = 10 * 1024 * 1024;
 const form = document.getElementById("photoshoot-form");
@@ -21,6 +22,48 @@ let newGalleryFiles = [];
 let existingCoverUrl = null;
 let existingGalleryUrls = [];
 let removedGalleryUrls = [];
+
+// --- ВИПРАВЛЕНО: категорії беремо з бази, а не тільки 2 хардкоджені ---
+let categoriesList = [];
+async function loadCategories() {
+  if (!categoryInput) return;
+  const keep = categoryInput.value || "lovestory";
+  try {
+    const res = await supabaseClient
+      .from(CATEGORIES_TABLE)
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    if (!res.error && res.data && res.data.length > 0) {
+      categoriesList = res.data;
+    } else {
+      throw new Error("empty");
+    }
+  } catch (e) {
+    // Fallback: якщо таблиця categories порожня або недоступна — старі 2 категорії
+    categoriesList = [
+      { slug: "lovestory", title: "Love Story" },
+      { slug: "individual", title: "Індивідуальна зйомка" }
+    ];
+  }
+  categoryInput.innerHTML = "";
+  categoriesList.forEach(function(cat) {
+    const opt = document.createElement("option");
+    opt.value = cat.slug;
+    opt.textContent = cat.title;
+    categoryInput.appendChild(opt);
+  });
+  // Якщо редагуємо стару зйомку, а її категорії нема в списку — додаємо її, щоб не втратити
+  if (keep && ![...categoryInput.options].some(function(o) { return o.value === keep; })) {
+    const opt = document.createElement("option");
+    opt.value = keep;
+    opt.textContent = keep;
+    categoryInput.appendChild(opt);
+  }
+  if ([...categoryInput.options].some(function(o) { return o.value === keep; })) {
+    categoryInput.value = keep;
+  }
+}
 
 // --- Порядок фото ---
 let hasUnsavedPhotoOrder = false;
@@ -214,7 +257,11 @@ galleryInput.addEventListener("change", () => { const files = Array.from(gallery
 async function loadForEdit() {
   const { data, error } = await supabaseClient.from(TABLE).select("*").eq("id", editId).single();
   if (error || !data) { showStatus("Не вдалося завантажити фотосесію для редагування.", "error"); return; }
-  titleInput.value = data.title || ""; categoryInput.value = data.category || "lovestory"; statusInput.value = data.status || "published";
+  titleInput.value = data.title || "";
+  // Категорія: спочатку перебудовуємо список з бази, щоб значення зйомки не загубилось
+  await loadCategories();
+  categoryInput.value = data.category || "lovestory";
+  statusInput.value = data.status || "published";
   existingCoverUrl = data.cover_url || null; existingGalleryUrls = data.images || [];
   originalPhotoOrder = [...existingGalleryUrls];
   hasUnsavedPhotoOrder = false;
@@ -245,7 +292,7 @@ form.addEventListener("submit", async (e) => {
     hasUnsavedPhotoOrder = false;
     originalPhotoOrder = [...finalGallery];
     showOrderBar("hide");
-    if (!editId) { form.reset(); coverFile = null; newGalleryFiles = []; existingCoverUrl = null; existingGalleryUrls = []; renderPreview(); }
+    if (!editId) { form.reset(); coverFile = null; newGalleryFiles = []; existingCoverUrl = null; existingGalleryUrls = []; await loadCategories(); renderPreview(); }
     else { newGalleryFiles = []; removedGalleryUrls = []; existingGalleryUrls = finalGallery; renderPreview(); }
   } catch (err) {
     console.error(err);
@@ -253,4 +300,4 @@ form.addEventListener("submit", async (e) => {
     showStatus("Помилка: " + (err.message || err), "error");
   } finally { uploadBtn.disabled = false; }
 });
-(async () => { const session = await requireAdmin(); if (!session) return; if (editId) await loadForEdit(); else renderPreview(); })();
+(async () => { const session = await requireAdmin(); if (!session) return; await loadCategories(); if (editId) await loadForEdit(); else renderPreview(); })();
