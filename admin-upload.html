@@ -13,12 +13,9 @@
 </head>
 <body>
   <main class="container">
-    <header class="header">
-      <div>
-        <h1 class="brand-title">daria.narrative</h1>
-        <p class="subtitle" id="page-subtitle">Нова фотосесія</p>
-      </div>
-    </header>
+    <!-- ВИПРАВЛЕНО: прибрали верх з daria.narrative і дубль «Нова фотосесія».
+         page-subtitle лишили прихованим, щоб не поламати admin-upload.js -->
+    <p class="subtitle" id="page-subtitle" hidden>Нова фотосесія</p>
     <section class="card">
       <h2 id="form-title">Нова фотосесія</h2>
       <form id="photoshoot-form">
