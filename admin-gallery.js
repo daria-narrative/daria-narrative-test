@@ -191,14 +191,14 @@ document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") setAddMenu(false);
 });
 
-// --- Фільтр: Всі серії / Портфоліо / + категорії з бази ---
+// --- Фільтр: Всі зйомки / Портфоліо / + категорії з бази ---
 let filterBar = document.getElementById("filter-bar");
 if (!filterBar) {
   filterBar = document.createElement("div");
   filterBar.id = "filter-bar";
 
   const filterLabel = document.createElement("label");
-  filterLabel.textContent = "Оберіть категорію зйомки";
+  filterLabel.textContent = "Показати:";
   filterLabel.htmlFor = "category-filter";
 
   const filterSelect = document.createElement("select");
@@ -208,6 +208,10 @@ if (!filterBar) {
 
   filterBar.appendChild(filterLabel);
   filterBar.appendChild(filterSelect);
+} else {
+  // Страховка: якщо надпис вже є в HTML — оновлюємо його, нічого не видаляємо
+  const existingLabel = filterBar.querySelector("label");
+  if (existingLabel) existingLabel.textContent = "Показати:";
 }
 if (list && list.parentNode && filterBar) {
   list.parentNode.insertBefore(filterBar, galleryTop.nextSibling);
@@ -223,7 +227,7 @@ function rebuildFilterOptions() {
 
   const optAll = document.createElement("option");
   optAll.value = "all";
-  optAll.textContent = "Всі серії";
+  optAll.textContent = "Всі зйомки";
   sel.appendChild(optAll);
 
   const optPortfolio = document.createElement("option");
