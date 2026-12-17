@@ -715,6 +715,14 @@ function renderPortfolio() {
     editLink.className = "btn-outline btn-edit";
     editLink.textContent = "Редагувати";
 
+    // НОВЕ: Перегляд категорії на сайті — як Перегляд у зйомок
+    const previewLink = document.createElement("a");
+    previewLink.href = "category.html?slug=" + encodeURIComponent(cat.slug);
+    previewLink.target = "_blank";
+    previewLink.rel = "noopener";
+    previewLink.className = "btn-outline btn-preview";
+    previewLink.textContent = "Перегляд";
+
     const deleteBtn = document.createElement("button");
     deleteBtn.type = "button";
     deleteBtn.className = "btn-delete";
@@ -722,6 +730,7 @@ function renderPortfolio() {
     deleteBtn.addEventListener("click", function() { deleteCategory(cat); });
 
     actions.appendChild(editLink);
+    actions.appendChild(previewLink);
     actions.appendChild(deleteBtn);
 
     body.appendChild(name);
@@ -740,6 +749,18 @@ function renderPortfolio() {
   addInner.href = "admin-category.html";
   addInner.className = "btn-outline";
   addInner.textContent = "+ Додати категорію";
+  addRow.appendChild(addInner);
+  list.appendChild(addRow);
+}
+
+// НОВЕ: + Додати зйомку знизу списку зйомок — така сама картка, як + Додати категорію в Портфоліо
+function renderAddShootCard() {
+  const addRow = document.createElement("div");
+  addRow.className = "item shoot-card add-category-card add-shoot-card";
+  const addInner = document.createElement("a");
+  addInner.href = "admin-upload.html";
+  addInner.className = "btn-outline";
+  addInner.textContent = "+ Додати зйомку";
   addRow.appendChild(addInner);
   list.appendChild(addRow);
 }
@@ -851,6 +872,7 @@ function renderList() {
 
   if (!items || items.length === 0) {
     list.textContent = "Поки що немає фотосесій.";
+    renderAddShootCard();
     return;
   }
 
@@ -875,6 +897,8 @@ function renderList() {
     if (!group.length) list.textContent = "Поки що немає зйомок в цій категорії.";
     else renderCategory(categoryLabel(currentFilter), group);
   }
+  // НОВЕ: знизу списку зйомок — + Додати зйомку, як + Додати категорію в Портфоліо
+  renderAddShootCard();
   placeViewSwitcherUnderCategory();
 }
 
