@@ -595,7 +595,8 @@ function renderCategory(title, categoryItems, showCustomize) {
     editLink.textContent = "Редагувати";
 
     const previewLink = document.createElement("a");
-    previewLink.href = "series.html?id=" + item.id;
+    // from=admin: мітка, що зайшли з адмінки — сайт покаже кнопку «Повернутися в адмінку»
+    previewLink.href = "series.html?id=" + item.id + "&from=admin";
     previewLink.target = "_blank";
     previewLink.rel = "noopener";
     previewLink.className = "btn-outline btn-preview";
@@ -717,7 +718,8 @@ function renderPortfolio() {
 
     // НОВЕ: Перегляд категорії на сайті — як Перегляд у зйомок
     const previewLink = document.createElement("a");
-    previewLink.href = "category.html?slug=" + encodeURIComponent(cat.slug);
+    // from=admin: мітка, що зайшли з адмінки — сайт покаже кнопку «Повернутися в адмінку»
+    previewLink.href = "category.html?slug=" + encodeURIComponent(cat.slug) + "&from=admin";
     previewLink.target = "_blank";
     previewLink.rel = "noopener";
     previewLink.className = "btn-outline btn-preview";
