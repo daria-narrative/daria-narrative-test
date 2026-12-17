@@ -13,6 +13,14 @@ body {
   border: none !important;
   box-shadow: none !important;
 }
+/* ФІКС: одна ширина сторінки по центру, як в Галереї, щоб справа не було пусто */
+main.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+  box-sizing: border-box;
+}
 
 /* Навігація зверху — ховаємо, лишається тільки нижня пігулка */
 #admin-nav {
@@ -83,6 +91,8 @@ header.header,
   display: flex;
   flex-direction: column;
   gap: 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 .field-label {
   display: block;
@@ -105,6 +115,11 @@ header.header,
   color: #1c1c1c;
   outline: none;
 }
+/* ФІКС: відступ під назвою, щоб «Фото обкладинки» не склеювалось з полем.
+   Раніше цей відступ давала підказка про slug, яку прибрали. */
+#cat-title {
+  margin-bottom: 26px;
+}
 #cat-title:focus,
 #cat-order:focus {
   border-color: #8f9a5a;
@@ -120,7 +135,10 @@ header.header,
 /* === ПРЕВʼЮ ОБКЛАДИНКИ — як плитка в Портфоліо === */
 .cover-preview {
   position: relative;
-  width: 100%;
+  width: 100% !important;
+  max-width: none;
+  align-self: stretch;
+  box-sizing: border-box;
   aspect-ratio: 4 / 3;
   border-radius: 20px;
   overflow: hidden;
@@ -593,8 +611,9 @@ header.header,
   .category-page-title {
     font-size: 36px;
   }
+  /* ФІКС: було max-width: 560px — форма була вузька зліва і справа пусто */
   #category-form {
-    max-width: 560px;
+    max-width: none;
   }
   .cover-preview {
     aspect-ratio: 16 / 9;
