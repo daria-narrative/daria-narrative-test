@@ -16,6 +16,8 @@ const removeCoverBtn = document.getElementById("remove-cover-btn");
 const saveBtn = document.getElementById("save-btn");
 const deleteBtn = document.getElementById("delete-btn");
 const formError = document.getElementById("form-error");
+const orderPreview = document.getElementById("order-preview");
+const orderViewSwitcher = document.getElementById("order-view-switcher");
 
 const params = new URLSearchParams(window.location.search);
 const editId = params.get("id");
@@ -27,6 +29,14 @@ let currentCat = null; // категорія з бази, якщо редагу�
 let coverUrl = ""; // поточний cover_url з бази
 let newCoverFile = null; // новий файл, вибраний, але ще не завантажений
 let removeCover = false; // користувач натиснув «Прибрати фото»
+
+// Стан зразка порядку
+let orderItems = []; // всі категорії в порядку Портфоліо, ця — з isCurrent: true
+let orderView = "phone"; // phone / desktop, як в Галереї
+try {
+  const savedOrderView = localStorage.getItem("admin-gallery-view");
+  if (savedOrderView === "phone" || savedOrderView === "desktop") orderView = savedOrderView;
+} catch (e) {}
 
 // --- Та сама транслітерація, що в admin-gallery.js ---
 const CYRILLIC_MAP = {
@@ -81,6 +91,7 @@ function updatePreview() {
     coverPreviewImg.hidden = false;
     if (coverPreviewEmpty) coverPreviewEmpty.hidden = true;
     if (removeCoverBtn) removeCoverBtn.hidden = false;
+    renderOrderPreview();
     return;
   }
   if (coverUrl && !removeCover) {
@@ -98,6 +109,7 @@ function updatePreview() {
     if (coverPreviewEmpty) coverPreviewEmpty.hidden = false;
     if (removeCoverBtn) removeCoverBtn.hidden = true;
   }
+  renderOrderPreview();
 }
 
 if (titleInput) {
@@ -123,6 +135,163 @@ if (removeCoverBtn) {
     if (coverInput) coverInput.value = "";
     updatePreview();
   });
+}
+
+// --- ЗРАЗОК ПОРЯДКУ: як в Галереї в режимі Налаштувати вигляд ---
+function currentOrderIndex() {
+  for (let i = 0; i < orderItems.length; i++) {
+    if (orderItems[i].isCurrent) return i;
+  }
+  return -1;
+}
+function syncOrderInput() {
+  const idx = currentOrderIndex();
+  if (orderInput && idx !== -1) orderInput.value = idx + 1;
+}
+function moveCurrent(step) {
+  const idx = currentOrderIndex();
+  const target = idx + step;
+  if (idx === -1 || target < 0 || target >= orderItems.length) return;
+  const tmp = orderItems[idx];
+  orderItems[idx] = orderItems[target];
+  orderItems[target] = tmp;
+  syncOrderInput();
+  renderOrderPreview();
+}
+function makeOrderMoveBtn(text, disabled, step) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "btn-outline move-btn";
+  b.textContent = text;
+  b.disabled = disabled;
+  b.addEventListener("click", function() { moveCurrent(step); });
+  return b;
+}
+function applyOrderView(view) {
+  orderView = view;
+  try { localStorage.setItem("admin-gallery-view", view); } catch (e) {}
+  if (orderPreview) {
+    orderPreview.classList.remove("view-phone", "view-desktop");
+    orderPreview.classList.add(view === "desktop" ? "view-desktop" : "view-phone");
+  }
+  if (orderViewSwitcher) {
+    const btns = orderViewSwitcher.querySelectorAll(".view-btn");
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-active", btns[i].dataset.view === view);
+    }
+  }
+}
+if (orderViewSwitcher) {
+  const viewBtns = orderViewSwitcher.querySelectorAll(".view-btn");
+  for (let i = 0; i < viewBtns.length; i++) {
+    viewBtns[i].addEventListener("click", function() {
+      applyOrderView(viewBtns[i].dataset.view);
+      renderOrderPreview();
+    });
+  }
+}
+function renderOrderPreview() {
+  if (!orderPreview) return;
+  if (!orderItems.length) return; // ще завантажується, не чіпаємо напис
+  const isDesktop = orderView === "desktop";
+  const liveTitle = titleInput && titleInput.value.trim() ? titleInput.value.trim() : "Назва категорії";
+  const liveCover = coverPreviewImg && !coverPreviewImg.hidden ? coverPreviewImg.src : "";
+
+  orderPreview.innerHTML = "";
+  orderItems.forEach(function(item, index) {
+    const row = document.createElement("div");
+    row.className = "item shoot-card category-card" + (item.isCurrent ? " is-current" : "");
+
+    const img = document.createElement("img");
+    img.className = "item-thumb";
+    img.src = item.isCurrent ? liveCover : (item.cover_url || "");
+    img.alt = item.isCurrent ? liveTitle : item.title;
+    img.loading = "lazy";
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+
+    const name = document.createElement("strong");
+    name.className = "shoot-title";
+    name.textContent = (index + 1) + ". " + (item.isCurrent ? liveTitle : item.title);
+    body.appendChild(name);
+
+    if (item.isCurrent) {
+      const meta = document.createElement("div");
+      meta.className = "shoot-meta";
+      const badge = document.createElement("span");
+      badge.className = "shoot-count";
+      badge.textContent = currentCat ? "Ця категорія" : "Нова категорія";
+      meta.appendChild(badge);
+      body.appendChild(meta);
+
+      const actions = document.createElement("div");
+      actions.className = "item-actions";
+      actions.appendChild(makeOrderMoveBtn("↑", isDesktop ? index < 3 : index === 0, isDesktop ? -3 : -1));
+      actions.appendChild(makeOrderMoveBtn("↓", isDesktop ? index + 3 >= orderItems.length : index === orderItems.length - 1, isDesktop ? 3 : 1));
+      if (isDesktop) {
+        actions.appendChild(makeOrderMoveBtn("←", index === 0, -1));
+        actions.appendChild(makeOrderMoveBtn("→", index === orderItems.length - 1, 1));
+      }
+      body.appendChild(actions);
+    }
+
+    row.appendChild(img);
+    row.appendChild(body);
+    orderPreview.appendChild(row);
+  });
+  syncOrderInput();
+}
+async function loadOrderPreview() {
+  if (!orderPreview) return;
+  applyOrderView(orderView);
+  try {
+    const res = await supabaseClient
+      .from(CATEGORIES_TABLE)
+      .select("*")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+    const all = (!res.error && res.data) ? res.data : [];
+    orderItems = all.map(function(cat) {
+      return {
+        id: cat.id,
+        slug: cat.slug,
+        title: cat.title,
+        cover_url: cat.cover_url || "",
+        isCurrent: !!(currentCat && currentCat.id && cat.id === currentCat.id)
+      };
+    });
+    // Нова або fallback-категорія: її ще нема в списку — ставимо в кінець, стрілками можна підняти
+    if (currentOrderIndex() === -1) {
+      orderItems.push({
+        id: null,
+        slug: fallbackSlug || "",
+        title: titleInput ? titleInput.value.trim() : "",
+        cover_url: coverUrl || "",
+        isCurrent: true
+      });
+    }
+  } catch (e) {
+    orderItems = [{
+      id: currentCat ? currentCat.id : null,
+      slug: fallbackSlug || "",
+      title: titleInput ? titleInput.value.trim() : "",
+      cover_url: coverUrl || "",
+      isCurrent: true
+    }];
+  }
+  renderOrderPreview();
+}
+// Після збереження перенумеровуємо всі категорії за порядком зі зразка,
+// щоб не було двох плиток з однаковим sort_order
+async function renumberCategories(savedId) {
+  for (let i = 0; i < orderItems.length; i++) {
+    const item = orderItems[i];
+    const id = item.isCurrent ? (savedId || item.id) : item.id;
+    if (!id) continue;
+    const res = await supabaseClient.from(CATEGORIES_TABLE).update({ sort_order: i + 1 }).eq("id", id);
+    if (res.error) throw res.error;
+  }
 }
 
 // --- Завантаження категорії для редагування ---
@@ -199,6 +368,7 @@ async function saveCategory(e) {
     if (titleInput) titleInput.focus();
     return;
   }
+  syncOrderInput();
   let order = parseInt(orderInput ? orderInput.value : "1", 10);
   if (isNaN(order) || order < 1) order = 1;
 
@@ -221,6 +391,8 @@ async function saveCategory(e) {
       finalCoverUrl = "";
     }
 
+    let savedId = currentCat ? currentCat.id : null;
+
     // 2) Редагування існуючої
     if (currentCat && currentCat.id) {
       const res = await supabaseClient.from(CATEGORIES_TABLE).update({
@@ -239,6 +411,7 @@ async function saveCategory(e) {
         sort_order: order
       }]).select().single();
       if (res.error) throw res.error;
+      savedId = res.data.id;
     }
     // 4) Нова категорія
     else {
@@ -250,7 +423,11 @@ async function saveCategory(e) {
         sort_order: order
       }]).select().single();
       if (res.error) throw res.error;
+      savedId = res.data.id;
     }
+
+    // 5) Порядок зі зразка — перенумеровуємо всі категорії
+    await renumberCategories(savedId);
 
     // Повертаємось в Портфоліо в галереї
     window.location.href = "admin-gallery.html?filter=portfolio";
@@ -291,6 +468,7 @@ if (deleteBtn) {
       ]);
     }
     await loadForEdit();
+    await loadOrderPreview();
   } catch (err) {
     showError("Помилка: " + (err.message || err));
   }

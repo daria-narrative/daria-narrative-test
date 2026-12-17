@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Категорія — Адмінка</title>
   <link rel="stylesheet" href="admin.css?v=1">
-  <link rel="stylesheet" href="admin-category.css?v=1">
+  <link rel="stylesheet" href="admin-category.css?v=2">
 </head>
 <body>
   <main class="container">
@@ -20,9 +20,7 @@
       <form id="category-form" novalidate>
         <!-- Назва -->
         <label class="field-label" for="cat-title">Назва категорії</label>
-        <input type="text" id="cat-title" name="title" placeholder="Наприклад: Мотоцикли" autocomplete="off" required>
-
-        <p class="field-hint">Назва лишається українською. Посилання (slug) зробиться саме, латиницею — наприклад: Мотоцикли → motocikli.</p>
+        <input type="text" id="cat-title" name="title" placeholder="Наприклад: Love Story" autocomplete="off" required>
 
         <!-- Обкладинка -->
         <label class="field-label">Фото обкладинки</label>
@@ -41,10 +39,28 @@
         </div>
         <p class="field-hint">Фото завантажиться в Storage тільки після натискання «Зберегти».</p>
 
-        <!-- Порядок -->
-        <label class="field-label" for="cat-order">Порядок в Портфоліо</label>
-        <input type="number" id="cat-order" name="sort_order" min="1" step="1" value="1">
-        <p class="field-hint">1 — перша плитка в Портфоліо, 2 — друга, і так далі.</p>
+        <!-- Порядок: зразок як в Галереї, а не цифра -->
+        <label class="field-label">Порядок в Портфоліо</label>
+        <p class="field-hint">Стрілками постав цю категорію на потрібне місце серед інших.</p>
+
+        <!-- Перемикач вигляду: як в Галереї -->
+        <div id="order-view-switcher" class="view-switcher">
+          <button type="button" class="view-btn is-active" data-view="phone">
+            <span class="view-btn-title">Телефон</span>
+            <span class="view-btn-sub">1 колонка &middot; тільки &uarr; &darr;</span>
+          </button>
+          <button type="button" class="view-btn" data-view="desktop">
+            <span class="view-btn-title">Компʼютер</span>
+            <span class="view-btn-sub">3 колонки &middot; &uarr; &darr; &larr; &rarr;</span>
+          </button>
+        </div>
+
+        <!-- Сюди JS поставить плитки категорій в порядку Портфоліо -->
+        <div id="order-preview" class="order-preview view-phone">Завантаження категорій...</div>
+
+        <!-- Старе поле цифри: ховаємо, не видаляємо, щоб нічого не зламати.
+             JS сам запише сюди порядок зі зразка. -->
+        <input type="number" id="cat-order" name="sort_order" min="1" step="1" value="1" hidden>
 
         <p class="form-error" id="form-error" hidden></p>
 
@@ -80,6 +96,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="public-supabase.js?v=1"></script>
-  <script src="admin-category.js?v=1"></script>
+  <script src="admin-category.js?v=2"></script>
 </body>
 </html>
