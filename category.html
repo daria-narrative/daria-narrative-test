@@ -12,6 +12,23 @@
   <link rel="stylesheet" href="portfolio.css">
   <style>
     .hidden { display: none !important; }
+    /* НОВЕ: кнопка повернення в адмінку, тільки при from=admin */
+    .back-to-admin {
+      position: fixed;
+      left: 16px;
+      bottom: 20px;
+      z-index: 9999;
+      display: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: #111;
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      text-decoration: none;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    .back-to-admin.is-visible { display: inline-block; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
   <!-- ВИПРАВЛЕНО: додано ?v=3 -->
@@ -77,5 +94,16 @@
     </div>
     <p class="copyright">© Дарʼя Гончаренко</p>
   </footer>
+
+  <!-- НОВЕ: кнопка повернення, показується тільки при from=admin -->
+  <a href="admin-gallery.html" class="back-to-admin" id="backToAdmin">← Повернутися в адмінку</a>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      if (params.get("from") === "admin") {
+        document.getElementById("backToAdmin").classList.add("is-visible");
+      }
+    })();
+  </script>
 </body>
 </html>

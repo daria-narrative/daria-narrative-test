@@ -5,7 +5,11 @@ const emptyEl = document.getElementById("series-empty");
 const titleEl = document.getElementById("category-title");
 
 const params = new URLSearchParams(window.location.search);
-const slug = params.get("category") || "";
+// ВИПРАВЛЕНО: з сайту приходить category=..., з адмінки «Перегляд» приходить slug=...
+// Розуміємо обидва варіанти, інакше з адмінки категорія не завантажувалась
+const slug = params.get("category") || params.get("slug") || "";
+// НОВЕ: якщо зайшли з адмінки, передаємо мітку далі в зйомку
+const fromAdmin = params.get("from") === "admin";
 
 // ВИПРАВЛЕНО: не беремо publicDb напряму на першому рядку,
 // бо файл може запуститись раніше за public-supabase.js і впасти.
@@ -101,7 +105,8 @@ async function loadCategory() {
       const cover = item.cover_url || (Array.isArray(item.images) && item.images[0]) || "";
 
       const a = document.createElement("a");
-      a.href = `series.html?id=${item.id}`;
+      // НОВЕ: from=admin передаємо далі, щоб кнопка повернення лишилась і в зйомці
+      a.href = `series.html?id=${item.id}` + (fromAdmin ? "&from=admin" : "");
       a.className = "portfolio-link";
 
       const card = document.createElement("div");
