@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Завантажити — daria.narrative</title>
   <link rel="stylesheet" href="admin.css?v=4">
-  <link rel="stylesheet" href="admin-upload.css?v=1">
+  <link rel="stylesheet" href="admin-upload.css?v=2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" defer></script>
   <script src="admin-supabase.js" defer></script>
   <script src="admin-auth.js" defer></script>
@@ -17,6 +17,8 @@
          page-subtitle лишили прихованим, щоб не поламати admin-upload.js -->
     <p class="subtitle" id="page-subtitle" hidden>Нова фотосесія</p>
     <section class="card">
+      <!-- Кнопка назад в Галерею — така сама, як на сторінці категорії -->
+      <a href="admin-gallery.html" class="upload-back" aria-label="Назад до Галереї">← Галерея</a>
       <h2 id="form-title">Нова фотосесія</h2>
       <form id="photoshoot-form">
         <label for="title">Назва фотосесії</label>

@@ -1,5 +1,19 @@
 /* Завантаження — свій CSS */
 
+/* Кнопка назад в Галерею — така сама, як на сторінці категорії */
+.upload-back {
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6f6a5e;
+  text-decoration: none;
+  margin-bottom: 12px;
+}
+.upload-back:active {
+  color: #8f9a5a;
+}
+
 /* Форма завантаження — трохи ширша */
 #photoshoot-form .upload-section {
   margin-top: 32px;
