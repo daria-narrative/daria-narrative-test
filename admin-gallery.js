@@ -859,9 +859,15 @@ function renderList() {
     const slugsInOrder = [];
     categories.forEach(function(c) { if (!slugsInOrder.includes(c.slug)) slugsInOrder.push(c.slug); });
     items.forEach(function(i) { if (i.category && !slugsInOrder.includes(i.category)) slugsInOrder.push(i.category); });
-    slugsInOrder.forEach(function(slug, slugIndex) {
+    // ФІКС: кнопка «Налаштувати вигляд» — на першій НЕПОРОЖНІЙ категорії,
+    // а не на першій в списку. Якщо перша категорія порожня, кнопка не пропадає.
+    let customizeShown = false;
+    slugsInOrder.forEach(function(slug) {
       const group = items.filter(function(i) { return i.category === slug; });
-      if (group.length) renderCategory(categoryLabel(slug), group, slugIndex === 0);
+      if (group.length) {
+        renderCategory(categoryLabel(slug), group, !customizeShown);
+        customizeShown = true;
+      }
     });
   } else {
     // ФІКС: будь-яка категорія з фільтру, а не тільки lovestory / individual
